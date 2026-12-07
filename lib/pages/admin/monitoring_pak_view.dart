@@ -1,0 +1,421 @@
+import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
+
+import '../../models/guru_model.dart';
+import '../../models/riwayat_kinerja_model.dart';
+import '../../services/database_service.dart';
+import '../../services/pdf_generator_service.dart';
+import '../../services/drive_service.dart';
+import '../../widgets/cetak_pak_dialog.dart';
+
+class MonitoringPakView extends StatefulWidget {
+  const MonitoringPakView({super.key});
+
+  @override
+  State<MonitoringPakView> createState() => _MonitoringPakViewState();
+}
+
+class _MonitoringPakViewState extends State<MonitoringPakView> {
+  List<GuruModel> _allGuru = [];
+  List<GuruModel> _filteredGuru = [];
+  List<RiwayatKinerjaModel> _semuaRiwayat = [];
+  bool _isLoading = true;
+  String _searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchData();
+  }
+
+  Future<void> _fetchData() async {
+    setState(() => _isLoading = true);
+    try {
+      final results = await Future.wait([
+        DatabaseService.getAllGuru(),
+        DatabaseService.getAllRiwayatKinerja(),
+      ]);
+      if (mounted) {
+        setState(() {
+          _allGuru = results[0] as List<GuruModel>;
+          _semuaRiwayat = results[1] as List<RiwayatKinerjaModel>;
+          _filteredGuru = _allGuru;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  double _hitungTotalAkSinkron(GuruModel guru) {
+    final riwayatGuru = _semuaRiwayat.where((r) => r.nip == guru.nip).toList();
+    final double totalKonversi = riwayatGuru.isNotEmpty
+        ? riwayatGuru.fold(0.0, (sum, item) => sum + item.akDidapat)
+        : guru.totalAk;
+    return guru.akIntegrasi + totalKonversi + guru.akPendidikan;
+  }
+
+  void _filterSearch(String query) {
+    setState(() {
+      _searchQuery = query.toLowerCase();
+      _filteredGuru = _allGuru.where((g) {
+        return g.namaLengkap.toLowerCase().contains(_searchQuery) ||
+            g.nip.contains(_searchQuery) ||
+            g.golongan.toLowerCase().contains(_searchQuery);
+      }).toList();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'Monitoring & Cetak Penetapan Angka Kredit (PAK)',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF1E3A8A),
+              ),
+            ),
+            SizedBox(
+              width: 300,
+              child: TextField(
+                onChanged: _filterSearch,
+                decoration: InputDecoration(
+                  hintText: 'Cari Nama / NIP / Golongan...',
+                  prefixIcon: const Icon(Icons.search),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  isDense: true,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        if (_isLoading)
+          const Expanded(child: Center(child: CircularProgressIndicator()))
+        else if (_filteredGuru.isEmpty)
+          const Expanded(
+            child: Center(child: Text('Belum ada data guru terdaftar.')),
+          )
+        else
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SingleChildScrollView(
+                child: DataTable(
+                  columnSpacing: 16,
+                  headingRowColor: WidgetStateProperty.all(
+                    const Color(0xFFEFF6FF),
+                  ),
+                  columns: const [
+                    DataColumn(
+                      label: Text(
+                        'Aksi',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'Status',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'NIP',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'Nama Lengkap',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'Gol / Jenjang',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'Total AK',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'Target AK',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    DataColumn(
+                      label: Text(
+                        'Kekurangan',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                  rows: _filteredGuru.map((guru) {
+                    final totalSinkron = _hitungTotalAkSinkron(guru);
+                    final kurang = (guru.pengurangPangkat - totalSinkron) < 0
+                        ? 0.0
+                        : (guru.pengurangPangkat - totalSinkron);
+                    final memenuhi = totalSinkron >= guru.pengurangPangkat;
+
+                    return DataRow(
+                      cells: [
+                        DataCell(
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // TOMBOL 1: CETAK PAK (Bisa pilih batas riwayat)
+                              ElevatedButton.icon(
+                                onPressed: () async {
+                                  final riwayatGuru =
+                                      _semuaRiwayat
+                                          .where((r) => r.nip == guru.nip)
+                                          .toList()
+                                        ..sort(
+                                          (a, b) => a.tahun.compareTo(b.tahun),
+                                        );
+
+                                  final hasilDialog = await CetakPakDialog.show(
+                                    context,
+                                    guru,
+                                    riwayatGuru,
+                                  );
+                                  if (hasilDialog == null) return;
+
+                                  final pdfBytes =
+                                      await PdfGeneratorService.generatePakPdf(
+                                        guru: guru,
+                                        isTte: hasilDialog.isTte,
+                                        riwayatKinerja:
+                                            hasilDialog.riwayatTerpilih,
+                                        tanggalSurat: hasilDialog.tanggalSurat,
+                                        nomorUrutSurat: hasilDialog.nomorUrut,
+                                        minPangkat: guru.targetAk,
+                                      );
+
+                                  final fileName =
+                                      'PAK_${guru.nip}_${hasilDialog.tanggalSurat.year}_${hasilDialog.isTte ? "TTE" : "MANUAL"}.pdf';
+
+                                  await PdfGeneratorService.downloadOrPrintPdf(
+                                    pdfBytes,
+                                    fileName,
+                                  );
+
+                                  await DriveService.uploadPdfToSiparu(
+                                    pdfBytes: pdfBytes,
+                                    fileName: fileName,
+                                    nip: guru.nip,
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.picture_as_pdf,
+                                  size: 16,
+                                ),
+                                label: const Text('Cetak PAK'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF1D4ED8),
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              // TOMBOL 2: UPLOAD PDF RESMI BERTANDA TANGAN (Pilihan TW Lengkap)
+                              OutlinedButton.icon(
+                                onPressed: () async {
+                                  String tahunTerpilih =
+                                      '2026 (Januari-Desember)';
+                                  final daftarPeriode = [
+                                    '2022 (PAK Integrasi)',
+                                    '2023 (Januari-Desember)',
+                                    '2024 (Januari-Desember)',
+                                    '2025 (TW 1 / Jan-Mar)',
+                                    '2025 (TW 2-4 / Apr-Des)',
+                                    '2025 (Januari-Desember)',
+                                    '2026 (TW 1 / Jan-Mar)',
+                                    '2026 (TW 2 / Apr-Jun)',
+                                    '2026 (TW 3 / Jul-Sep)',
+                                    '2026 (TW 4 / Okt-Des)',
+                                    '2026 (TW 1-2 / Jan-Jun)',
+                                    '2026 (TW 3-4 / Jul-Des)',
+                                    '2026 (TW 1-3 / Jan-Sep)',
+                                    '2026 (TW 2-4 / Apr-Des)',
+                                    '2026 (Januari-Desember)',
+                                    '2027 (Januari-Desember)',
+                                  ];
+
+                                  final String?
+                                  konfirmasiTahun = await showDialog<String>(
+                                    context: context,
+                                    builder: (ctx) => StatefulBuilder(
+                                      builder: (ctx, setDlgState) => AlertDialog(
+                                        title: Text(
+                                          'Upload PAK Resmi - ${guru.namaLengkap}',
+                                        ),
+                                        content: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            const Text(
+                                              'Pilih Tahun / Periode Dokumen PAK yang akan diunggah:',
+                                            ),
+                                            const SizedBox(height: 12),
+                                            DropdownButtonFormField<String>(
+                                              initialValue: tahunTerpilih,
+                                              isExpanded: true,
+                                              decoration: const InputDecoration(
+                                                labelText:
+                                                    'Tahun / Periode PAK',
+                                                border: OutlineInputBorder(),
+                                              ),
+                                              items: daftarPeriode
+                                                  .map(
+                                                    (t) => DropdownMenuItem(
+                                                      value: t,
+                                                      child: Text(t),
+                                                    ),
+                                                  )
+                                                  .toList(),
+                                              onChanged: (v) => setDlgState(
+                                                () => tahunTerpilih = v!,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(ctx),
+                                            child: const Text('Batal'),
+                                          ),
+                                          ElevatedButton.icon(
+                                            onPressed: () => Navigator.pop(
+                                              ctx,
+                                              tahunTerpilih,
+                                            ),
+                                            icon: const Icon(Icons.folder_open),
+                                            label: const Text('Pilih File PDF'),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                  if (konfirmasiTahun == null) return;
+                                  final files = await FilePicker.pickFiles(
+                                    type: FileType.custom,
+                                    allowedExtensions: ['pdf'],
+                                  );
+                                  if (files.isEmpty) return;
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'Mengunggah PAK $konfirmasiTahun ke Google Drive...',
+                                      ),
+                                    ),
+                                  );
+                                  final fileBytes = await files.first
+                                      .readAsBytes();
+                                  final labelBersih = konfirmasiTahun
+                                      .replaceAll(' ', '')
+                                      .replaceAll('(', '')
+                                      .replaceAll(')', '')
+                                      .replaceAll('/', '-');
+                                  final fileName =
+                                      'PAK_RESMI_TTD${guru.nip}_$labelBersih.pdf';
+                                  final urlDrive =
+                                      await DriveService.uploadPdfToSiparu(
+                                        pdfBytes: fileBytes,
+                                        fileName: fileName,
+                                        nip: guru.nip,
+                                        isResmiTtd: true,
+                                        namaLengkap: guru.namaLengkap,
+                                        tahunLabel: konfirmasiTahun,
+                                      );
+                                  if (!context.mounted) return;
+                                  if (urlDrive.isNotEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'PAK $konfirmasiTahun berhasil diunggah & tersedia di akun guru!',
+                                        ),
+                                        backgroundColor: Colors.green,
+                                      ),
+                                    );
+                                    _fetchData();
+                                  }
+                                },
+                                icon: const Icon(
+                                  Icons.upload_file,
+                                  size: 16,
+                                  color: Colors.green,
+                                ),
+                                label: const Text(
+                                  'Upload TTD',
+                                  style: TextStyle(color: Colors.green),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: Colors.green),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        DataCell(
+                          Chip(
+                            label: Text(
+                              memenuhi ? 'Memenuhi' : 'Belum Cukup',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Colors.white,
+                              ),
+                            ),
+                            backgroundColor: memenuhi
+                                ? Colors.green
+                                : Colors.orange,
+                            padding: EdgeInsets.zero,
+                          ),
+                        ),
+                        DataCell(Text(guru.nip)),
+                        DataCell(
+                          Text(
+                            guru.namaLengkap,
+                            style: const TextStyle(fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                        DataCell(Text('${guru.golongan} - ${guru.jenjang}')),
+                        DataCell(Text(totalSinkron.toStringAsFixed(3))),
+                        DataCell(Text(guru.targetAk.toStringAsFixed(3))),
+                        DataCell(Text(kurang.toStringAsFixed(3))),
+                      ],
+                    );
+                  }).toList(),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
