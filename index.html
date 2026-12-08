@@ -33,14 +33,47 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <!-- Tampilan Memuat Awal Sebelum Flutter Siap -->
+  <div id="loading-screen" style="
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+    color: #FFFFFF; font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    transition: opacity 0.4s ease;
+  ">
+    <div style="
+      width: 52px; height: 52px;
+      border: 5px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #38BDF8;
+      border-radius: 50%;
+      animation: siparu-spin 0.9s linear infinite;
+      margin-bottom: 18px;
+    "></div>
+    <div style="font-size: 20px; font-weight: 700; letter-spacing: 0.5px;">
+      SIPARU • SMAN 1 LEMBANG
+    </div>
+    <div style="font-size: 13px; color: #CBD5E1; margin-top: 6px;">
+      Memuat aplikasi Penetapan Angka Kredit Guru...
+    </div>
+  </div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <style>
+    @keyframes siparu-spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      const loader = document.getElementById('loading-screen');
+      if (loader) {
+        loader.style.opacity = '0';
+        setTimeout(() => loader.remove(), 400);
+      }
+    });
+  </script>
+
   <script src="flutter_bootstrap.js" async></script>
 </body>
+
 </html>
