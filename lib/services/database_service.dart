@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
+
 import '../models/guru_model.dart';
 import '../models/riwayat_kinerja_model.dart';
 import '../models/arsip_pak_model.dart';
@@ -18,7 +20,8 @@ class SiparuAllData {
 
 class DatabaseService {
   // Ganti dengan URL Web App Google Apps Script Anda
-  static const String scriptUrl = 'MASUKKAN_URL_WEB_APP_APPS_SCRIPT_ANDA';
+  static const String scriptUrl =
+      'https://script.google.com/macros/s/AKfycbwPLCTjxDg9kvfKekuRzbEEaEkpfAex4oCNvSXEgIFaEG4KiljpX6o-JiRLVdcgHRs6/exec';
 
   // OPTIMASI: Ambil Guru + Riwayat + Arsip dalam 1x panggilan jaringan (3x lebih cepat)
   static Future<SiparuAllData> fetchAllData() async {
@@ -32,7 +35,9 @@ class DatabaseService {
 
         return SiparuAllData(
           daftarGuru: listGuru.map((j) => GuruModel.fromJson(j)).toList(),
-          daftarRiwayat: listRiwayat.map((j) => RiwayatKinerjaModel.fromJson(j)).toList(),
+          daftarRiwayat: listRiwayat
+              .map((j) => RiwayatKinerjaModel.fromJson(j))
+              .toList(),
           daftarArsip: listArsip.map((j) => ArsipPakModel.fromJson(j)).toList(),
         );
       }
@@ -55,7 +60,9 @@ class DatabaseService {
     return all.daftarArsip;
   }
 
-  static Future<Map<String, dynamic>> postAction(Map<String, dynamic> payload) async {
+  static Future<Map<String, dynamic>> postAction(
+    Map<String, dynamic> payload,
+  ) async {
     final response = await http.post(
       Uri.parse(scriptUrl),
       headers: {'Content-Type': 'text/plain;charset=utf-8'},
@@ -71,10 +78,7 @@ class DatabaseService {
   }
 
   static Future<Map<String, dynamic>> tambahGuru(GuruModel guru) {
-    return postAction({
-      'action': 'tambah_guru',
-      'data': guru.toJson(),
-    });
+    return postAction({'action': 'tambah_guru', 'data': guru.toJson()});
   }
 
   static Future<Map<String, dynamic>> updateAngkaKredit({
@@ -127,6 +131,18 @@ class DatabaseService {
       'tmtBaru': tmtBaru,
       'targetAkBaru': targetAkBaru,
       'resetAk': resetAk,
+    });
+  }
+
+  // BARU: Hapus Berkas Arsip PAK yang Salah Upload
+  static Future<Map<String, dynamic>> hapusArsipPdf({
+    required String nip,
+    required String tahunLabel,
+  }) {
+    return postAction({
+      'action': 'hapus_arsip',
+      'nip': nip,
+      'tahunLabel': tahunLabel,
     });
   }
 

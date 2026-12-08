@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 
 import '../../models/guru_model.dart';
 import '../../models/riwayat_kinerja_model.dart';
+import '../../models/arsip_pak_model.dart';
 import '../../services/database_service.dart';
 import '../../services/pdf_generator_service.dart';
 import '../../services/drive_service.dart';
@@ -19,6 +20,7 @@ class _MonitoringPakViewState extends State<MonitoringPakView> {
   List<GuruModel> _allGuru = [];
   List<GuruModel> _filteredGuru = [];
   List<RiwayatKinerjaModel> _semuaRiwayat = [];
+  List<ArsipPakModel> _semuaArsip = [];
   bool _isLoading = true;
   String _searchQuery = '';
 
@@ -31,14 +33,12 @@ class _MonitoringPakViewState extends State<MonitoringPakView> {
   Future<void> _fetchData() async {
     setState(() => _isLoading = true);
     try {
-      final results = await Future.wait([
-        DatabaseService.getAllGuru(),
-        DatabaseService.getAllRiwayatKinerja(),
-      ]);
+      final allData = await DatabaseService.fetchAllData();
       if (mounted) {
         setState(() {
-          _allGuru = results[0] as List<GuruModel>;
-          _semuaRiwayat = results[1] as List<RiwayatKinerjaModel>;
+          _allGuru = allData.daftarGuru;
+          _semuaRiwayat = allData.daftarRiwayat;
+          _semuaArsip = allData.daftarArsip;
           _filteredGuru = _allGuru;
           _isLoading = false;
         });
@@ -65,6 +65,121 @@ class _MonitoringPakViewState extends State<MonitoringPakView> {
             g.golongan.toLowerCase().contains(_searchQuery);
       }).toList();
     });
+  }
+
+  Future<void> _tampilkanDialogKelolaArsip(GuruModel guru) async {
+    final arsipGuru = _semuaArsip.where((a) => a.nip == guru.nip).toList()
+      ..sort((a, b) => a.tahunLabel.compareTo(b.tahunLabel));
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          title: Text('Kelola Berkas PAK Resmi - ${guru.namaLengkap}'),
+          content: SizedBox(
+            width: 460,
+            child: arsipGuru.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Text(
+                      'Belum ada berkas PAK bertanda tangan yang diunggah untuk guru ini.',
+                    ),
+                  )
+                : ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: arsipGuru.length,
+                    separatorBuilder: (_, _) => const Divider(),
+                    itemBuilder: (_, index) {
+                      final item = arsipGuru[index];
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(
+                          Icons.picture_as_pdf,
+                          color: Colors.red,
+                        ),
+                        title: Text(
+                          item.tahunLabel,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text(
+                          item.namaFile,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: IconButton(
+                          icon: const Icon(
+                            Icons.delete_forever,
+                            color: Colors.red,
+                          ),
+                          tooltip: 'Hapus Berkas Ini',
+                          onPressed: () async {
+                            final yakin = await showDialog<bool>(
+                              context: ctx,
+                              builder: (c) => AlertDialog(
+                                title: const Text('Hapus Berkas PAK?'),
+                                content: Text(
+                                  'Yakin ingin menghapus berkas "${item.tahunLabel}"? Setelah dihapus, periode ini dapat diunggah ulang.',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(c, false),
+                                    child: const Text('Batal'),
+                                  ),
+                                  ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.red,
+                                      foregroundColor: Colors.white,
+                                    ),
+                                    onPressed: () => Navigator.pop(c, true),
+                                    child: const Text('Ya, Hapus'),
+                                  ),
+                                ],
+                              ),
+                            );
+
+                            if (yakin != true) return;
+
+                            final res = await DatabaseService.hapusArsipPdf(
+                              nip: guru.nip,
+                              tahunLabel: item.tahunLabel,
+                            );
+
+                            if (!ctx.mounted) return;
+                            if (res['status'] == 'success') {
+                              setDlgState(() => arsipGuru.removeAt(index));
+                              ScaffoldMessenger.of(ctx).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    res['message'] ?? 'Berkas dihapus',
+                                  ),
+                                  backgroundColor: Colors.green,
+                                ),
+                              );
+                              _fetchData();
+                            } else {
+                              ScaffoldMessenger.of(ctx).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    res['message'] ?? 'Gagal menghapus',
+                                  ),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Tutup'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -172,6 +287,9 @@ class _MonitoringPakViewState extends State<MonitoringPakView> {
                         ? 0.0
                         : (guru.pengurangPangkat - totalSinkron);
                     final memenuhi = totalSinkron >= guru.pengurangPangkat;
+                    final arsipGuru = _semuaArsip
+                        .where((a) => a.nip == guru.nip)
+                        .toList();
 
                     return DataRow(
                       cells: [
@@ -179,7 +297,7 @@ class _MonitoringPakViewState extends State<MonitoringPakView> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // TOMBOL 1: CETAK PAK (Bisa pilih batas riwayat)
+                              // TOMBOL 1: CETAK PAK
                               ElevatedButton.icon(
                                 onPressed: () async {
                                   final riwayatGuru =
@@ -207,15 +325,12 @@ class _MonitoringPakViewState extends State<MonitoringPakView> {
                                         nomorUrutSurat: hasilDialog.nomorUrut,
                                         minPangkat: guru.targetAk,
                                       );
-
                                   final fileName =
-                                      'PAK_${guru.nip}_${hasilDialog.tanggalSurat.year}_${hasilDialog.isTte ? "TTE" : "MANUAL"}.pdf';
-
+                                      'PAK_${guru.nip}${hasilDialog.tanggalSurat.year}${hasilDialog.isTte ? "TTE" : "MANUAL"}.pdf';
                                   await PdfGeneratorService.downloadOrPrintPdf(
                                     pdfBytes,
                                     fileName,
                                   );
-
                                   await DriveService.uploadPdfToSiparu(
                                     pdfBytes: pdfBytes,
                                     fileName: fileName,
@@ -237,11 +352,9 @@ class _MonitoringPakViewState extends State<MonitoringPakView> {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              // TOMBOL 2: UPLOAD PDF RESMI BERTANDA TANGAN (Pilihan TW Lengkap)
+                              // TOMBOL 2: UPLOAD TTD (Cegah Duplikat Periode)
                               OutlinedButton.icon(
                                 onPressed: () async {
-                                  String tahunTerpilih =
-                                      '2026 (Januari-Desember)';
                                   final daftarPeriode = [
                                     '2022 (PAK Integrasi)',
                                     '2023 (Januari-Desember)',
@@ -260,61 +373,104 @@ class _MonitoringPakViewState extends State<MonitoringPakView> {
                                     '2026 (Januari-Desember)',
                                     '2027 (Januari-Desember)',
                                   ];
-
+                                  // Pilih periode pertama yang belum diunggah sebagai default
+                                  String tahunTerpilih = daftarPeriode
+                                      .firstWhere(
+                                        (p) => !arsipGuru.any(
+                                          (a) => a.tahunLabel == p,
+                                        ),
+                                        orElse: () => daftarPeriode.first,
+                                      );
                                   final String?
-                                  konfirmasiTahun = await showDialog<String>(
+                                  konfirmasiTahun = await showDialog(
                                     context: context,
                                     builder: (ctx) => StatefulBuilder(
-                                      builder: (ctx, setDlgState) => AlertDialog(
-                                        title: Text(
-                                          'Upload PAK Resmi - ${guru.namaLengkap}',
-                                        ),
-                                        content: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            const Text(
-                                              'Pilih Tahun / Periode Dokumen PAK yang akan diunggah:',
-                                            ),
-                                            const SizedBox(height: 12),
-                                            DropdownButtonFormField<String>(
-                                              initialValue: tahunTerpilih,
-                                              isExpanded: true,
-                                              decoration: const InputDecoration(
-                                                labelText:
-                                                    'Tahun / Periode PAK',
-                                                border: OutlineInputBorder(),
+                                      builder: (ctx, setDlgState) {
+                                        final sudahAda = arsipGuru.any(
+                                          (a) => a.tahunLabel == tahunTerpilih,
+                                        );
+                                        return AlertDialog(
+                                          title: Text(
+                                            'Upload PAK Resmi - ${guru.namaLengkap}',
+                                          ),
+                                          content: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              const Text(
+                                                'Pilih Tahun / Periode Dokumen PAK yang akan diunggah:',
                                               ),
-                                              items: daftarPeriode
-                                                  .map(
-                                                    (t) => DropdownMenuItem(
-                                                      value: t,
-                                                      child: Text(t),
+                                              const SizedBox(height: 12),
+                                              DropdownButtonFormField(
+                                                initialValue: tahunTerpilih,
+                                                isExpanded: true,
+                                                decoration:
+                                                    const InputDecoration(
+                                                      labelText:
+                                                          'Tahun / Periode PAK',
+                                                      border:
+                                                          OutlineInputBorder(),
                                                     ),
-                                                  )
-                                                  .toList(),
-                                              onChanged: (v) => setDlgState(
-                                                () => tahunTerpilih = v!,
+                                                items: daftarPeriode.map((t) {
+                                                  final terkunci = arsipGuru
+                                                      .any(
+                                                        (a) =>
+                                                            a.tahunLabel == t,
+                                                      );
+                                                  return DropdownMenuItem(
+                                                    value: t,
+                                                    child: Text(
+                                                      terkunci
+                                                          ? '$t (Sudah Diupload ✓)'
+                                                          : t,
+                                                      style: TextStyle(
+                                                        color: terkunci
+                                                            ? Colors.grey
+                                                            : Colors.black87,
+                                                      ),
+                                                    ),
+                                                  );
+                                                }).toList(),
+                                                onChanged: (v) => setDlgState(
+                                                  () => tahunTerpilih = v!,
+                                                ),
+                                              ),
+                                              if (sudahAda) ...[
+                                                const SizedBox(height: 10),
+                                                const Text(
+                                                  'Periode ini sudah pernah diupload. Hapus berkas lama lewat tombol "Hapus PDF" jika ingin menggantinya.',
+                                                  style: TextStyle(
+                                                    color: Colors.red,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(ctx),
+                                              child: const Text('Batal'),
+                                            ),
+                                            ElevatedButton.icon(
+                                              onPressed: sudahAda
+                                                  ? null
+                                                  : () => Navigator.pop(
+                                                      ctx,
+                                                      tahunTerpilih,
+                                                    ),
+                                              icon: const Icon(
+                                                Icons.folder_open,
+                                              ),
+                                              label: const Text(
+                                                'Pilih File PDF',
                                               ),
                                             ),
                                           ],
-                                        ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () => Navigator.pop(ctx),
-                                            child: const Text('Batal'),
-                                          ),
-                                          ElevatedButton.icon(
-                                            onPressed: () => Navigator.pop(
-                                              ctx,
-                                              tahunTerpilih,
-                                            ),
-                                            icon: const Icon(Icons.folder_open),
-                                            label: const Text('Pilih File PDF'),
-                                          ),
-                                        ],
-                                      ),
+                                        );
+                                      },
                                     ),
                                   );
                                   if (konfirmasiTahun == null) return;
@@ -373,6 +529,39 @@ class _MonitoringPakViewState extends State<MonitoringPakView> {
                                 ),
                                 style: OutlinedButton.styleFrom(
                                   side: const BorderSide(color: Colors.green),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              // TOMBOL 3: KELOLA / HAPUS PDF YANG SALAH UPLOAD
+                              OutlinedButton.icon(
+                                onPressed: arsipGuru.isEmpty
+                                    ? null
+                                    : () => _tampilkanDialogKelolaArsip(guru),
+                                icon: Icon(
+                                  Icons.delete_outline,
+                                  size: 16,
+                                  color: arsipGuru.isEmpty
+                                      ? Colors.grey
+                                      : Colors.red,
+                                ),
+                                label: Text(
+                                  'Hapus PDF (${arsipGuru.length})',
+                                  style: TextStyle(
+                                    color: arsipGuru.isEmpty
+                                        ? Colors.grey
+                                        : Colors.red,
+                                  ),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: BorderSide(
+                                    color: arsipGuru.isEmpty
+                                        ? Colors.grey.shade300
+                                        : Colors.red,
+                                  ),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 10,
                                     vertical: 8,
