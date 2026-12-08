@@ -17,6 +17,27 @@ class PdfPage3Penetapan {
     return 450.0;
   }
 
+  static String _getTargetKenaikan(String gol) {
+    switch (gol) {
+      case 'III/a':
+        return 'GURU AHLI PERTAMA PANGKAT/GOLONGAN RUANG PENATA MUDA TK. I (III/b)';
+      case 'III/b':
+        return 'GURU AHLI MUDA PANGKAT/GOLONGAN RUANG PENATA (III/c)';
+      case 'III/c':
+        return 'GURU AHLI MUDA PANGKAT/GOLONGAN RUANG PENATA TK. I (III/d)';
+      case 'III/d':
+        return 'GURU AHLI MADYA PANGKAT/GOLONGAN RUANG PEMBINA (IV/a)';
+      case 'IV/a':
+        return 'GURU AHLI MADYA PANGKAT/GOLONGAN RUANG PEMBINA TK. I (IV/b)';
+      case 'IV/b':
+        return 'GURU AHLI MADYA PANGKAT/GOLONGAN RUANG PEMBINA UTAMA MUDA (IV/c)';
+      case 'IV/c':
+        return 'GURU AHLI UTAMA PANGKAT/GOLONGAN RUANG PEMBINA UTAMA MADYA (IV/d)';
+      default:
+        return 'JENJANG/PANGKAT SETINGKAT LEBIH TINGGI';
+    }
+  }
+
   static pw.Page build({
     required PdfAssetsBundle assets,
     required GuruModel guru,
@@ -41,7 +62,7 @@ class PdfPage3Penetapan {
     final double selisihPangkat = (pengurangPangkat - totalKumulatif).abs();
     final double selisihJenjang = (pengurangJenjang - totalKumulatif).abs();
     final bool cukupPangkat = totalKumulatif >= pengurangPangkat;
-    
+
     return pw.Page(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.symmetric(horizontal: 32, vertical: 20),
@@ -247,7 +268,7 @@ class PdfPage3Penetapan {
             ],
           ),
 
-          // Tabel Keterangan Kekurangan / Kelebihan
+          // Tabel Keterangan: Header & Baris Minimal Pangkat/Jenjang
           pw.Table(
             border: const pw.TableBorder(
               left: pw.BorderSide(width: 0.7),
@@ -264,7 +285,7 @@ class PdfPage3Penetapan {
             children: [
               pw.TableRow(
                 children: [
-                  PdfAssetsHelper.cellLeft(
+                  PdfAssetsHelper.cellCenter(
                     'KETERANGAN',
                     bold: true,
                     compact: true,
@@ -297,32 +318,104 @@ class PdfPage3Penetapan {
                   ),
                 ],
               ),
+            ],
+          ),
+          // Tabel 2 Baris Terpisah untuk Keterangan PANGKAT & JENJANG JABATAN (Angka Ter-merge Vertikal Persis Template)
+          pw.Table(
+            border: const pw.TableBorder(
+              left: pw.BorderSide(width: 0.7),
+              right: pw.BorderSide(width: 0.7),
+              bottom: pw.BorderSide(width: 0.7),
+              verticalInside: pw.BorderSide(width: 0.7),
+            ),
+            columnWidths: {
+              0: const pw.FlexColumnWidth(5.5),
+              1: const pw.FlexColumnWidth(2.2),
+              2: const pw.FlexColumnWidth(2.3),
+            },
+            children: [
               pw.TableRow(
                 children: [
-                  PdfAssetsHelper.cellLeft(
-                    cukupPangkat
-                        ? 'KELEBIHAN ANGKA KREDIT YANG HARUS DICAPAI UNTUK KENAIKAN PANGKAT/ JENJANG'
-                        : 'KEKURANGAN ANGKA KREDIT YANG HARUS DICAPAI UNTUK KENAIKAN PANGKAT/ JENJANG',
-                    compact: true,
+                  pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                    children: [
+                      pw.Container(
+                        padding: const pw.EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 2.5,
+                        ),
+                        decoration: const pw.BoxDecoration(
+                          border: pw.Border(bottom: pw.BorderSide(width: 0.7)),
+                        ),
+                        child: pw.Text(
+                          cukupPangkat
+                              ? 'KELEBIHAN ANGKA KREDIT YANG HARUS DICAPAI UNTUK KENAIKAN PANGKAT'
+                              : 'KEKURANGAN ANGKA KREDIT YANG HARUS DICAPAI UNTUK KENAIKAN PANGKAT',
+                          style: const pw.TextStyle(fontSize: 7.5),
+                        ),
+                      ),
+                      pw.Container(
+                        padding: const pw.EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 2.5,
+                        ),
+                        child: pw.Text(
+                          totalKumulatif >= pengurangJenjang
+                              ? 'KELEBIHAN ANGKA KREDIT YANG HARUS DICAPAI UNTUK KENAIKAN JENJANG'
+                              : 'KEKURANGAN ANGKA KREDIT YANG HARUS DICAPAI UNTUK KENAIKAN JENJANG',
+                          style: const pw.TextStyle(fontSize: 7.5),
+                        ),
+                      ),
+                    ],
                   ),
-                  PdfAssetsHelper.cellCenter(
-                    selisihPangkat.toStringAsFixed(3),
-                    compact: true,
+                  pw.Container(
+                    alignment: pw.Alignment.center,
+                    padding: const pw.EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 10,
+                    ),
+                    child: pw.Text(
+                      selisihPangkat.toStringAsFixed(3),
+                      textAlign: pw.TextAlign.center,
+                      style: const pw.TextStyle(fontSize: 7.6),
+                    ),
                   ),
-                  PdfAssetsHelper.cellCenter(
-                    selisihJenjang.toStringAsFixed(3),
-                    compact: true,
+                  pw.Container(
+                    alignment: pw.Alignment.center,
+                    padding: const pw.EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 10,
+                    ),
+                    child: pw.Text(
+                      selisihJenjang.toStringAsFixed(3),
+                      textAlign: pw.TextAlign.center,
+                      style: const pw.TextStyle(fontSize: 7.6),
+                    ),
                   ),
                 ],
               ),
             ],
           ),
-          pw.SizedBox(height: 5),
-          pw.Text(
-            cukupPangkat
-                ? 'DAPAT DIPERTIMBANGKAN UNTUK KENAIKAN PANGKAT SETINGKAT LEBIH TINGGI.'
-                : 'BELUM DAPAT DIPERTIMBANGKAN UNTUK KENAIKAN PANGKAT SETINGKAT LEBIH TINGGI.',
-            style: pw.TextStyle(fontSize: 8.0, fontWeight: pw.FontWeight.bold),
+          // Kotak Pertimbangan Kenaikan Pangkat/Jenjang (Menyatu dengan Tabel)
+          pw.Container(
+            width: double.infinity,
+            padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+            decoration: const pw.BoxDecoration(
+              border: pw.Border(
+                left: pw.BorderSide(width: 0.7),
+                right: pw.BorderSide(width: 0.7),
+                bottom: pw.BorderSide(width: 0.7),
+              ),
+            ),
+            child: pw.Text(
+              cukupPangkat
+                  ? 'DAPAT DIPERTIMBANGKAN UNTUK KENAIKAN PANGKAT SETINGKAT LEBIH TINGGI MENJADI ${_getTargetKenaikan(guru.golongan)}.'
+                  : 'BELUM DAPAT DIPERTIMBANGKAN UNTUK KENAIKAN PANGKAT SETINGKAT LEBIH TINGGI MENJADI ${_getTargetKenaikan(guru.golongan)}.',
+              style: pw.TextStyle(
+                fontSize: 7.8,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
           ),
           pw.SizedBox(height: 12),
           PdfAssetsHelper.buildBoxedFooterTtd(

@@ -49,7 +49,7 @@ class PdfAssetsHelper {
     } catch (_) {}
 
     try {
-      final bytesJabar = await rootBundle.load('assets/images/logo_jabar.png');
+      final bytesJabar = await rootBundle.load('assets/images/logo_disdik.png');
       logoJabar = pw.MemoryImage(bytesJabar.buffer.asUint8List());
     } catch (_) {}
 
