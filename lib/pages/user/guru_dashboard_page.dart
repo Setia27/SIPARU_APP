@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../models/guru_model.dart';
 import '../../models/riwayat_kinerja_model.dart';
 import '../../models/arsip_pak_model.dart';
@@ -35,11 +36,13 @@ class _GuruDashboardPageState extends State<GuruDashboardPage> {
       // Menggunakan 1x panggilan jaringan (fetchAllData)
       final allData = await DatabaseService.fetchAllData();
 
-      final milikGuru = allData.daftarRiwayat.where((r) => r.nip == widget.guru.nip).toList()
-        ..sort((a, b) => a.tahun.compareTo(b.tahun));
+      final milikGuru =
+          allData.daftarRiwayat.where((r) => r.nip == widget.guru.nip).toList()
+            ..sort((a, b) => a.tahun.compareTo(b.tahun));
 
-      final arsipGuru = allData.daftarArsip.where((a) => a.nip == widget.guru.nip).toList()
-        ..sort((a, b) => a.tahunLabel.compareTo(b.tahunLabel));
+      final arsipGuru =
+          allData.daftarArsip.where((a) => a.nip == widget.guru.nip).toList()
+            ..sort((a, b) => a.tahunLabel.compareTo(b.tahunLabel));
 
       if (mounted) {
         setState(() {
@@ -119,13 +122,21 @@ class _GuruDashboardPageState extends State<GuruDashboardPage> {
                   : () async {
                       if (baruCtrl.text.trim().length < 6) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Kata sandi baru minimal 6 karakter!')),
+                          const SnackBar(
+                            content: Text(
+                              'Kata sandi baru minimal 6 karakter!',
+                            ),
+                          ),
                         );
                         return;
                       }
                       if (baruCtrl.text.trim() != konfirmasiCtrl.text.trim()) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Konfirmasi kata sandi baru tidak cocok!')),
+                          const SnackBar(
+                            content: Text(
+                              'Konfirmasi kata sandi baru tidak cocok!',
+                            ),
+                          ),
                         );
                         return;
                       }
@@ -138,7 +149,7 @@ class _GuruDashboardPageState extends State<GuruDashboardPage> {
                       );
                       setDlgState(() => isSubmitting = false);
 
-                                            if (!ctx.mounted) return;
+                      if (!ctx.mounted) return;
                       if (res['status'] == 'success') {
                         Navigator.pop(ctx);
                         ScaffoldMessenger.of(ctx).showSnackBar(
@@ -150,12 +161,13 @@ class _GuruDashboardPageState extends State<GuruDashboardPage> {
                       } else {
                         ScaffoldMessenger.of(ctx).showSnackBar(
                           SnackBar(
-                            content: Text(res['message'] ?? 'Gagal mengubah kata sandi'),
+                            content: Text(
+                              res['message'] ?? 'Gagal mengubah kata sandi',
+                            ),
                             backgroundColor: Colors.red,
                           ),
                         );
                       }
-
                     },
               child: Text(isSubmitting ? 'Menyimpan...' : 'Simpan Sandi'),
             ),
@@ -172,7 +184,9 @@ class _GuruDashboardPageState extends State<GuruDashboardPage> {
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Tautan dokumen PAK belum valid. Hubungi Admin kepegawaian.'),
+          content: Text(
+            'Tautan dokumen PAK belum valid. Hubungi Admin kepegawaian.',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -187,7 +201,10 @@ class _GuruDashboardPageState extends State<GuruDashboardPage> {
       riwayatKinerja: _riwayatPribadi,
       minPangkat: widget.guru.targetAk,
     );
-    await PdfGeneratorService.downloadOrPrintPdf(pdfBytes, 'DRAF_PAK_${widget.guru.nip}.pdf');
+    await PdfGeneratorService.downloadOrPrintPdf(
+      pdfBytes,
+      'DRAF_PAK_${widget.guru.nip}.pdf',
+    );
     if (mounted) setState(() => _isGeneratingDraft = false);
   }
 
@@ -216,7 +233,10 @@ class _GuruDashboardPageState extends State<GuruDashboardPage> {
           TextButton.icon(
             onPressed: _tampilkanDialogGantiSandi,
             icon: const Icon(Icons.lock_reset, color: Color(0xFF1E3A8A)),
-            label: const Text('Ganti Sandi', style: TextStyle(color: Color(0xFF1E3A8A))),
+            label: const Text(
+              'Ganti Sandi',
+              style: TextStyle(color: Color(0xFF1E3A8A)),
+            ),
           ),
           TextButton.icon(
             onPressed: () {
@@ -241,7 +261,9 @@ class _GuruDashboardPageState extends State<GuruDashboardPage> {
               children: [
                 Card(
                   elevation: 1,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Column(
@@ -258,7 +280,10 @@ class _GuruDashboardPageState extends State<GuruDashboardPage> {
                         const SizedBox(height: 6),
                         Text(
                           'NIP: ${guru.nip}  •  ${guru.golongan} (${guru.jenjang})',
-                          style: const TextStyle(color: Colors.black54, fontSize: 14),
+                          style: const TextStyle(
+                            color: Colors.black54,
+                            fontSize: 14,
+                          ),
                         ),
                         const SizedBox(height: 20),
                         AkProgressCard(
@@ -266,203 +291,328 @@ class _GuruDashboardPageState extends State<GuruDashboardPage> {
                           totalAkOverride: _totalAkSinkron,
                         ),
                         const SizedBox(height: 16),
-Wrap(
-spacing: 12,
-runSpacing: 10,
-children: [
-_buildSaldoChip('AK Integrasi (s.d. 2022)', guru.akIntegrasi, Colors.indigo),
-_buildSaldoChip(
-'AK Konversi (2023+)',
-_totalAkSinkron - guru.akIntegrasi - guru.akPendidikan,
-Colors.blue,
-),
-_buildSaldoChip('AK Pendidikan', guru.akPendidikan, Colors.teal),
-],
-),
-],
-),
-),
-),
-const SizedBox(height: 20),
-Card(
-elevation: 1,
-shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-child: Padding(
-padding: const EdgeInsets.all(24),
-child: Column(
-crossAxisAlignment: CrossAxisAlignment.start,
-children: [
-const Text(
-'Arsip Dokumen Penetapan Angka Kredit (PAK) Resmi',
-style: TextStyle(
-fontSize: 16,
-fontWeight: FontWeight.bold,
-color: Color(0xFF1E3A8A),
-),
-),
-const SizedBox(height: 6),
-const Text(
-'Pilih dan unduh dokumen PAK resmi yang telah ditandatangani Kepala Sekolah sesuai tahun penetapannya:',
-style: TextStyle(color: Colors.black54, fontSize: 13),
-),
-const SizedBox(height: 14),
-if (_isLoadingRiwayat)
-const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()))
-else if (_daftarArsipPak.isNotEmpty) ...[
-ListView.separated(
-shrinkWrap: true,
-physics: const NeverScrollableScrollPhysics(),
-itemCount: _daftarArsipPak.length,
-separatorBuilder: (_, _) => const SizedBox(height: 10),
-itemBuilder: (context, index) {
-final arsip = _daftarArsipPak[index];
-return Container(
-padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-decoration: BoxDecoration(
-color: Colors.green.shade50,
-borderRadius: BorderRadius.circular(10),
-border: Border.all(color: Colors.green.shade300),
-),
-child: Row(
-children: [
-Icon(Icons.verified, color: Colors.green.shade700, size: 26),
-const SizedBox(width: 12),
-Expanded(
-child: Column(
-crossAxisAlignment: CrossAxisAlignment.start,
-children: [
-Text(
-'PAK Tahun ${arsip.tahunLabel}',
-style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-),
-Text(
-arsip.namaFile,
-style: const TextStyle(fontSize: 12, color: Colors.black54),
-overflow: TextOverflow.ellipsis,
-),
-],
-),
-),
-const SizedBox(width: 12),
-ElevatedButton.icon(
-onPressed: () => _bukaLinkPakResmi(arsip.linkPdf),
-icon: const Icon(Icons.download, size: 18),
-label: const Text('Unduh PDF'),
-style: ElevatedButton.styleFrom(
-backgroundColor: Colors.green.shade700,
-foregroundColor: Colors.white,
-),
-),
-],
-),
-);
-},
-),
-] else if (adaPakTerakhir) ...[
-ElevatedButton.icon(
-onPressed: () => _bukaLinkPakResmi(guru.linkPdfTerakhir),
-icon: const Icon(Icons.download_for_offline),
-label: const Text('Unduh Dokumen PAK Terakhir'),
-style: ElevatedButton.styleFrom(
-backgroundColor: Colors.green.shade700,
-foregroundColor: Colors.white,
-padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-),
-),
-] else ...[
-Container(
-padding: const EdgeInsets.all(14),
-decoration: BoxDecoration(
-color: Colors.amber.shade50,
-borderRadius: BorderRadius.circular(10),
-border: Border.all(color: Colors.amber.shade300),
-),
-child: const Text(
-'Belum ada dokumen PAK bertanda tangan resmi yang diunggah oleh Admin. Anda tetap dapat mengunduh pratinjau draf sementara di bawah ini:',
-style: TextStyle(fontSize: 13),
-),
-),
-const SizedBox(height: 12),
-OutlinedButton.icon(
-onPressed: _isGeneratingDraft ? null : _unduhDrafPakSementara,
-icon: const Icon(Icons.picture_as_pdf),
-label: Text(_isGeneratingDraft ? 'Menyiapkan Draf...' : 'Unduh Pratinjau Draf PAK'),
-),
-],
-],
-),
-),
-),
-const SizedBox(height: 20),
-Card(
-elevation: 1,
-shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-child: Padding(
-padding: const EdgeInsets.all(24),
-child: Column(
-crossAxisAlignment: CrossAxisAlignment.start,
-children: [
-const Text(
-'Riwayat Penilaian Kinerja Tahunan',
-style: TextStyle(
-fontSize: 16,
-fontWeight: FontWeight.bold,
-color: Color(0xFF1E3A8A),
-),
-),
-const SizedBox(height: 12),
-if (_isLoadingRiwayat)
-const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator()))
-else if (_riwayatPribadi.isEmpty)
-const Text('Belum ada riwayat penilaian kinerja tahunan.', style: TextStyle(color: Colors.black54))
-else
-SingleChildScrollView(
-scrollDirection: Axis.horizontal,
-child: DataTable(
-headingRowColor: WidgetStateProperty.all(const Color(0xFFF8FAFC)),
-columns: const [
-DataColumn(label: Text('Tahun', style: TextStyle(fontWeight: FontWeight.bold))),
-DataColumn(label: Text('Periodik', style: TextStyle(fontWeight: FontWeight.bold))),
-DataColumn(label: Text('Predikat', style: TextStyle(fontWeight: FontWeight.bold))),
-DataColumn(label: Text('Persentase', style: TextStyle(fontWeight: FontWeight.bold))),
-DataColumn(label: Text('Koefisien', style: TextStyle(fontWeight: FontWeight.bold))),
-DataColumn(label: Text('AK Didapat', style: TextStyle(fontWeight: FontWeight.bold))),
-],
-rows: _riwayatPribadi.map((r) {
-return DataRow(cells: [
-DataCell(Text('${r.tahun}', style: const TextStyle(fontWeight: FontWeight.bold))),
-DataCell(Text(r.periodik)),
-DataCell(Text(r.predikat)),
-DataCell(Text(r.persentase)),
-DataCell(Text(r.koefisien.toStringAsFixed(3))),
-DataCell(Text(r.akDidapat.toStringAsFixed(3), style: const TextStyle(fontWeight: FontWeight.bold))),
-]);
-}).toList(),
-),
-),
-],
-),
-),
-),
-],
-),
-),
-),
-),
-);
-}
-Widget _buildSaldoChip(String label, double nilai, MaterialColor color) {
-return Container(
-padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-decoration: BoxDecoration(
-color: color.shade50,
-borderRadius: BorderRadius.circular(8),
-border: Border.all(color: color.shade200),
-),
-child: Text(
-'$label: ${nilai.toStringAsFixed(3)}',
-style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: color.shade800),
-),
-);
-}
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 10,
+                          children: [
+                            _buildSaldoChip(
+                              'AK Integrasi (s.d. 2022)',
+                              guru.akIntegrasi,
+                              Colors.indigo,
+                            ),
+                            _buildSaldoChip(
+                              'AK Konversi (2023+)',
+                              _totalAkSinkron -
+                                  guru.akIntegrasi -
+                                  guru.akPendidikan,
+                              Colors.blue,
+                            ),
+                            _buildSaldoChip(
+                              'AK Pendidikan',
+                              guru.akPendidikan,
+                              Colors.teal,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Card(
+                  elevation: 1,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Arsip Dokumen Penetapan Angka Kredit (PAK) Resmi',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1E3A8A),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Pilih dan unduh dokumen PAK resmi yang telah ditandatangani Kepala Sekolah sesuai tahun penetapannya:',
+                          style: TextStyle(color: Colors.black54, fontSize: 13),
+                        ),
+                        const SizedBox(height: 14),
+                        if (_isLoadingRiwayat)
+                          const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(16),
+                              child: CircularProgressIndicator(),
+                            ),
+                          )
+                        else if (_daftarArsipPak.isNotEmpty) ...[
+                          ListView.separated(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: _daftarArsipPak.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 10),
+                            itemBuilder: (context, index) {
+                              final arsip = _daftarArsipPak[index];
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.green.shade50,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: Colors.green.shade300,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.verified,
+                                      color: Colors.green.shade700,
+                                      size: 26,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'PAK Tahun ${arsip.tahunLabel}',
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          Text(
+                                            arsip.namaFile,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.black54,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    ElevatedButton.icon(
+                                      onPressed: () =>
+                                          _bukaLinkPakResmi(arsip.linkPdf),
+                                      icon: const Icon(
+                                        Icons.download,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Unduh PDF'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.green.shade700,
+                                        foregroundColor: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ] else if (adaPakTerakhir) ...[
+                          ElevatedButton.icon(
+                            onPressed: () =>
+                                _bukaLinkPakResmi(guru.linkPdfTerakhir),
+                            icon: const Icon(Icons.download_for_offline),
+                            label: const Text('Unduh Dokumen PAK Terakhir'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.green.shade700,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 14,
+                              ),
+                            ),
+                          ),
+                        ] else ...[
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: Colors.amber.shade50,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: Colors.amber.shade300),
+                            ),
+                            child: const Text(
+                              'Belum ada dokumen PAK bertanda tangan resmi yang diunggah oleh Admin. Anda tetap dapat mengunduh pratinjau draf sementara di bawah ini:',
+                              style: TextStyle(fontSize: 13),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: _isGeneratingDraft
+                                ? null
+                                : _unduhDrafPakSementara,
+                            icon: const Icon(Icons.picture_as_pdf),
+                            label: Text(
+                              _isGeneratingDraft
+                                  ? 'Menyiapkan Draf...'
+                                  : 'Unduh Pratinjau Draf PAK',
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Card(
+                  elevation: 1,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Riwayat Penilaian Kinerja Tahunan',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1E3A8A),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        if (_isLoadingRiwayat)
+                          const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(20),
+                              child: CircularProgressIndicator(),
+                            ),
+                          )
+                        else if (_riwayatPribadi.isEmpty)
+                          const Text(
+                            'Belum ada riwayat penilaian kinerja tahunan.',
+                            style: TextStyle(color: Colors.black54),
+                          )
+                        else
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: DataTable(
+                              headingRowColor: WidgetStateProperty.all(
+                                const Color(0xFFF8FAFC),
+                              ),
+                              columns: const [
+                                DataColumn(
+                                  label: Text(
+                                    'Tahun',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                DataColumn(
+                                  label: Text(
+                                    'Periodik',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                DataColumn(
+                                  label: Text(
+                                    'Predikat',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                DataColumn(
+                                  label: Text(
+                                    'Persentase',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                DataColumn(
+                                  label: Text(
+                                    'Koefisien',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                DataColumn(
+                                  label: Text(
+                                    'AK Didapat',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              rows: _riwayatPribadi.map((r) {
+                                return DataRow(
+                                  cells: [
+                                    DataCell(
+                                      Text(
+                                        '${r.tahun}',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                    DataCell(Text(r.periodik)),
+                                    DataCell(Text(r.predikat)),
+                                    DataCell(Text(r.persentase)),
+                                    DataCell(
+                                      Text(r.koefisien.toStringAsFixed(3)),
+                                    ),
+                                    DataCell(
+                                      Text(
+                                        r.akDidapat.toStringAsFixed(3),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSaldoChip(String label, double nilai, MaterialColor color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.shade50,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.shade200),
+      ),
+      child: Text(
+        '$label: ${nilai.toStringAsFixed(3)}',
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: color.shade800,
+        ),
+      ),
+    );
+  }
 }

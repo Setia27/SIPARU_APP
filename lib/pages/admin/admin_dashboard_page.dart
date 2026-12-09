@@ -5,6 +5,7 @@ import '../login_page.dart';
 import 'monitoring_pak_view.dart';
 import 'input_kinerja_view.dart';
 import 'tambah_guru_view.dart';
+import 'update_pangkat_view.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
@@ -20,12 +21,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     'Monitoring & Cetak PAK',
     'Input Penilaian Kinerja',
     'Tambah Data Guru Baru',
+    'Update Pangkat & Jenjang',
   ];
 
   final List<IconData> _menuIcons = [
     Icons.analytics_outlined,
     Icons.edit_note_outlined,
     Icons.person_add_alt_1_outlined,
+    Icons.update_outlined,
   ];
 
   Widget _buildActivePage() {
@@ -36,6 +39,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         return const InputKinerjaView();
       case 2:
         return const TambahGuruView();
+      case 3:
+        return const UpdatePangkatView();
       default:
         return const MonitoringPakView();
     }
