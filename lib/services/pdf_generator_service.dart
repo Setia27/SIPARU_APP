@@ -49,19 +49,21 @@ class PdfGeneratorService {
     final nomorSurat2 = '$u2$suffix';
     final nomorSurat3 = '$u3$suffix';
 
-    // 4. Hitung rincian riwayat kinerja
+        // 4. Hitung rincian riwayat kinerja & distribusi AK Pendidikan berdasarkan tahun
     final List<RiwayatKinerjaModel> sortedRiwayat = List.from(riwayatKinerja)
       ..sort((a, b) => a.tahun.compareTo(b.tahun));
 
     final RiwayatKinerjaModel? riwayatTerakhir =
         sortedRiwayat.isNotEmpty ? sortedRiwayat.last : null;
 
+    final int tahunPenetapan =
+        riwayatTerakhir != null ? riwayatTerakhir.tahun : (tglPak.year - 1);
+
     final String masaPenilaian = riwayatTerakhir != null
         ? '${riwayatTerakhir.periodik} ${riwayatTerakhir.tahun}'
-        : 'Januari-Desember ${tglPak.year - 1}';
+        : 'Januari-Desember $tahunPenetapan';
 
     final double akIntegrasi = guru.akIntegrasi;
-    final double akPendidikan = guru.akPendidikan;
     double akLama = 0.0;
     double akBaru = 0.0;
 
@@ -73,6 +75,22 @@ class PdfGeneratorService {
     } else {
       akBaru = guru.totalAk;
     }
+
+    // Logika tahun perolehan AK Pendidikan:
+    // - Jika tahunPenetapan < tahunPendidikan  -> belum didapat (0)
+    // - Jika tahunPenetapan == tahunPendidikan -> masuk Baris 5 (akPendidikanBaru)
+    // - Jika tahunPenetapan > tahunPendidikan  -> melebur ke akLama (Baris 5 jadi 0)
+    final int? tahunPendidikanInt = int.tryParse(guru.tahunAkPendidikan.trim());
+    double akPendidikanBaru = 0.0;
+
+    if (guru.akPendidikan > 0) {
+      if (tahunPendidikanInt == null || tahunPenetapan == tahunPendidikanInt) {
+        akPendidikanBaru = guru.akPendidikan;
+      } else if (tahunPenetapan > tahunPendidikanInt) {
+        akLama += guru.akPendidikan; // Melebur ke saldo AK Lama di Baris 4
+      }
+    }
+
     final double totalKonversi = akLama + akBaru;
 
     // 5. Rakit Halaman 1, 2, dan 3 dari masing-masing modul
@@ -112,7 +130,7 @@ class PdfGeneratorService {
         akLama: akLama,
         akBaru: akBaru,
         totalKonversi: totalKonversi,
-        akPendidikan: akPendidikan,
+        akPendidikan: akPendidikanBaru,
         nomorSurat3: nomorSurat3,
         masaPenilaian: masaPenilaian,
         tanggalPak: tanggalPakStr,

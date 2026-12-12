@@ -211,7 +211,9 @@ class PdfPage3Penetapan {
                 '-',
                 akPendidikan > 0 ? akPendidikan.toStringAsFixed(3) : '-',
                 akPendidikan > 0 ? akPendidikan.toStringAsFixed(3) : '-',
-                '-',
+                (akPendidikan > 0 && guru.tahunAkPendidikan.isNotEmpty)
+                    ? 'Tahun ${guru.tahunAkPendidikan}'
+                    : '-',
               ),
               _buildDetailRow(
                 '6',
