@@ -156,235 +156,405 @@ class _MonitoringPakViewState extends State<MonitoringPakView> {
           const Expanded(
             child: Center(child: Text('Belum ada data guru terdaftar.')),
           )
+        else if (_isLoading)
+          const Expanded(child: Center(child: CircularProgressIndicator()))
+        else if (_filteredGuru.isEmpty)
+          const Expanded(
+            child: Center(child: Text('Belum ada data guru terdaftar.')),
+          )
         else
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
+                // TAMPILAN MOBILE / LAYAR SEMPIT (< 700px): Bentuk Kartu Rapi
+                if (constraints.maxWidth < 700) {
+                  return ListView.separated(
+                    itemCount: _filteredGuru.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final guru = _filteredGuru[index];
+                      final totalSinkron = _hitungTotalAkSinkron(guru);
+                      final memenuhi = totalSinkron >= guru.pengurangPangkat;
+                      final arsipGuru = _semuaArsip
+                          .where((a) => a.nip == guru.nip)
+                          .toList();
+                      final riwayatGuru =
+                          _semuaRiwayat.where((r) => r.nip == guru.nip).toList()
+                            ..sort((a, b) => a.tahun.compareTo(b.tahun));
+
+                      return Card(
+                        elevation: 1,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: BorderSide(color: Colors.grey.shade200),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      guru.namaLengkap,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15,
+                                        color: Color(0xFF1E3A8A),
+                                      ),
+                                    ),
+                                  ),
+                                  Chip(
+                                    label: Text(
+                                      memenuhi ? 'Memenuhi' : 'Belum Cukup',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    backgroundColor: memenuhi
+                                        ? Colors.green
+                                        : Colors.orange,
+                                    padding: EdgeInsets.zero,
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'NIP: ${guru.nip} • ${guru.golongan} (${guru.jenjang})',
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  color: Colors.black54,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Total AK: ${totalSinkron.toStringAsFixed(3)} / Target: ${guru.pengurangPangkat.toStringAsFixed(3)}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const Divider(height: 18),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  ElevatedButton.icon(
+                                    onPressed: () =>
+                                        _handleCetakPak(guru, riwayatGuru),
+                                    icon: const Icon(
+                                      Icons.picture_as_pdf,
+                                      size: 15,
+                                    ),
+                                    label: const Text(
+                                      'Cetak PAK',
+                                      style: TextStyle(fontSize: 12),
+                                    ),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFF1D4ED8),
+                                      foregroundColor: Colors.white,
+                                    ),
+                                  ),
+                                  OutlinedButton.icon(
+                                    onPressed: () => DialogUploadPakTtd.show(
+                                      context,
+                                      guru: guru,
+                                      riwayatGuru: riwayatGuru,
+                                      arsipGuru: arsipGuru,
+                                      onSuccessUpload: _fetchData,
+                                    ),
+                                    icon: const Icon(
+                                      Icons.upload_file,
+                                      size: 15,
+                                      color: Colors.green,
+                                    ),
+                                    label: const Text(
+                                      'Upload TTD',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.green,
+                                      ),
+                                    ),
+                                    style: OutlinedButton.styleFrom(
+                                      side: const BorderSide(
+                                        color: Colors.green,
+                                      ),
+                                    ),
+                                  ),
+                                  OutlinedButton.icon(
+                                    onPressed: arsipGuru.isEmpty
+                                        ? null
+                                        : () => DialogKelolaArsip.show(
+                                            context,
+                                            guru: guru,
+                                            arsipGuru: arsipGuru,
+                                            onArsipChanged: _fetchData,
+                                          ),
+                                    icon: Icon(
+                                      Icons.delete_outline,
+                                      size: 15,
+                                      color: arsipGuru.isEmpty
+                                          ? Colors.grey
+                                          : Colors.red,
+                                    ),
+                                    label: Text(
+                                      'Hapus PDF (${arsipGuru.length})',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: arsipGuru.isEmpty
+                                            ? Colors.grey
+                                            : Colors.red,
+                                      ),
+                                    ),
+                                    style: OutlinedButton.styleFrom(
+                                      side: BorderSide(
+                                        color: arsipGuru.isEmpty
+                                            ? Colors.grey.shade300
+                                            : Colors.red,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                }
+
+                // TAMPILAN DESKTOP / TABLET (>= 700px): Tabel Fleksibel dengan Scroll Horizontal Rapi
                 return SingleChildScrollView(
                   scrollDirection: Axis.vertical,
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minWidth: constraints.maxWidth,
+                    child: DataTable(
+                      columnSpacing: 16,
+                      horizontalMargin: 12,
+                      dataRowMaxHeight: 125,
+                      headingRowColor: WidgetStateProperty.all(
+                        const Color(0xFFEFF6FF),
                       ),
-                      child: DataTable(
-                        columnSpacing: 24,
-                        dataRowMaxHeight: 125,
-                        headingRowColor: WidgetStateProperty.all(
-                          const Color(0xFFEFF6FF),
+                      columns: const [
+                        DataColumn(
+                          label: Text(
+                            'Nama Lengkap',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
                         ),
-                        columns: const [
-                          DataColumn(
-                            label: Text(
-                              'Nama Lengkap',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
+                        DataColumn(
+                          label: Text(
+                            'NIP',
+                            style: TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          DataColumn(
-                            label: Text(
-                              'NIP',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Gol / Jenjang',
+                            style: TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          DataColumn(
-                            label: Text(
-                              'Gol / Jenjang',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Total AK',
+                            style: TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          DataColumn(
-                            label: Text(
-                              'Total AK',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Target AK',
+                            style: TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          DataColumn(
-                            label: Text(
-                              'Target AK',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Status',
+                            style: TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          DataColumn(
-                            label: Text(
-                              'Status',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Aksi',
+                            style: TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          DataColumn(
-                            label: Text(
-                              'Aksi',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ],
-                        rows: _filteredGuru.map((guru) {
-                          final totalSinkron = _hitungTotalAkSinkron(guru);
-                          final memenuhi =
-                              totalSinkron >= guru.pengurangPangkat;
-                          final arsipGuru = _semuaArsip
-                              .where((a) => a.nip == guru.nip)
-                              .toList();
-                          final riwayatGuru =
-                              _semuaRiwayat
-                                  .where((r) => r.nip == guru.nip)
-                                  .toList()
-                                ..sort((a, b) => a.tahun.compareTo(b.tahun));
+                        ),
+                      ],
+                      rows: _filteredGuru.map((guru) {
+                        final totalSinkron = _hitungTotalAkSinkron(guru);
+                        final memenuhi = totalSinkron >= guru.pengurangPangkat;
+                        final arsipGuru = _semuaArsip
+                            .where((a) => a.nip == guru.nip)
+                            .toList();
+                        final riwayatGuru =
+                            _semuaRiwayat
+                                .where((r) => r.nip == guru.nip)
+                                .toList()
+                              ..sort((a, b) => a.tahun.compareTo(b.tahun));
 
-                          return DataRow(
-                            cells: [
-                              DataCell(
-                                Text(
+                        return DataRow(
+                          cells: [
+                            DataCell(
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 190,
+                                ),
+                                child: Text(
                                   guru.namaLengkap,
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w500,
                                   ),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 2,
                                 ),
                               ),
-                              DataCell(Text(guru.nip)),
-                              DataCell(
-                                Text('${guru.golongan} - ${guru.jenjang}'),
-                              ),
-                              DataCell(Text(totalSinkron.toStringAsFixed(3))),
-                              DataCell(
-                                Text(guru.pengurangPangkat.toStringAsFixed(3)),
-                              ),
-                              DataCell(
-                                Chip(
-                                  label: Text(
-                                    memenuhi ? 'Memenuhi' : 'Belum Cukup',
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.white,
-                                    ),
+                            ),
+                            DataCell(Text(guru.nip)),
+                            DataCell(
+                              Text('${guru.golongan} - ${guru.jenjang}'),
+                            ),
+                            DataCell(Text(totalSinkron.toStringAsFixed(3))),
+                            DataCell(
+                              Text(guru.pengurangPangkat.toStringAsFixed(3)),
+                            ),
+                            DataCell(
+                              Chip(
+                                label: Text(
+                                  memenuhi ? 'Memenuhi' : 'Belum Cukup',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.white,
                                   ),
-                                  backgroundColor: memenuhi
-                                      ? Colors.green
-                                      : Colors.orange,
-                                  padding: EdgeInsets.zero,
                                 ),
+                                backgroundColor: memenuhi
+                                    ? Colors.green
+                                    : Colors.orange,
+                                padding: EdgeInsets.zero,
                               ),
-                              DataCell(
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 6,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      SizedBox(
-                                        width: 125,
-                                        height: 32,
-                                        child: ElevatedButton.icon(
-                                          onPressed: () => _handleCetakPak(
-                                            guru,
-                                            riwayatGuru,
+                            ),
+                            DataCell(
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    SizedBox(
+                                      width: 125,
+                                      height: 32,
+                                      child: ElevatedButton.icon(
+                                        onPressed: () =>
+                                            _handleCetakPak(guru, riwayatGuru),
+                                        icon: const Icon(
+                                          Icons.picture_as_pdf,
+                                          size: 15,
+                                        ),
+                                        label: const Text(
+                                          'Cetak PAK',
+                                          style: TextStyle(fontSize: 12),
+                                        ),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: const Color(
+                                            0xFF1D4ED8,
                                           ),
-                                          icon: const Icon(
-                                            Icons.picture_as_pdf,
-                                            size: 15,
-                                          ),
-                                          label: const Text(
-                                            'Cetak PAK',
-                                            style: TextStyle(fontSize: 12),
-                                          ),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: const Color(
-                                              0xFF1D4ED8,
-                                            ),
-                                            foregroundColor: Colors.white,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                            ),
+                                          foregroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(height: 5),
-                                      SizedBox(
-                                        width: 125,
-                                        height: 32,
-                                        child: OutlinedButton.icon(
-                                          onPressed: () =>
-                                              DialogUploadPakTtd.show(
-                                                context,
-                                                guru: guru,
-                                                riwayatGuru: riwayatGuru,
-                                                arsipGuru: arsipGuru,
-                                                onSuccessUpload: _fetchData,
-                                              ),
-                                          icon: const Icon(
-                                            Icons.upload_file,
-                                            size: 15,
+                                    ),
+                                    const SizedBox(height: 5),
+                                    SizedBox(
+                                      width: 125,
+                                      height: 32,
+                                      child: OutlinedButton.icon(
+                                        onPressed: () =>
+                                            DialogUploadPakTtd.show(
+                                              context,
+                                              guru: guru,
+                                              riwayatGuru: riwayatGuru,
+                                              arsipGuru: arsipGuru,
+                                              onSuccessUpload: _fetchData,
+                                            ),
+                                        icon: const Icon(
+                                          Icons.upload_file,
+                                          size: 15,
+                                          color: Colors.green,
+                                        ),
+                                        label: const Text(
+                                          'Upload TTD',
+                                          style: TextStyle(
+                                            fontSize: 12,
                                             color: Colors.green,
                                           ),
-                                          label: const Text(
-                                            'Upload TTD',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.green,
-                                            ),
+                                        ),
+                                        style: OutlinedButton.styleFrom(
+                                          side: const BorderSide(
+                                            color: Colors.green,
                                           ),
-                                          style: OutlinedButton.styleFrom(
-                                            side: const BorderSide(
-                                              color: Colors.green,
-                                            ),
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                            ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(height: 5),
-                                      SizedBox(
-                                        width: 125,
-                                        height: 32,
-                                        child: OutlinedButton.icon(
-                                          onPressed: arsipGuru.isEmpty
-                                              ? null
-                                              : () => DialogKelolaArsip.show(
-                                                  context,
-                                                  guru: guru,
-                                                  arsipGuru: arsipGuru,
-                                                  onArsipChanged: _fetchData,
-                                                ),
-                                          icon: Icon(
-                                            Icons.delete_outline,
-                                            size: 15,
+                                    ),
+                                    const SizedBox(height: 5),
+                                    SizedBox(
+                                      width: 125,
+                                      height: 32,
+                                      child: OutlinedButton.icon(
+                                        onPressed: arsipGuru.isEmpty
+                                            ? null
+                                            : () => DialogKelolaArsip.show(
+                                                context,
+                                                guru: guru,
+                                                arsipGuru: arsipGuru,
+                                                onArsipChanged: _fetchData,
+                                              ),
+                                        icon: Icon(
+                                          Icons.delete_outline,
+                                          size: 15,
+                                          color: arsipGuru.isEmpty
+                                              ? Colors.grey
+                                              : Colors.red,
+                                        ),
+                                        label: Text(
+                                          'Hapus PDF (${arsipGuru.length})',
+                                          style: TextStyle(
+                                            fontSize: 12,
                                             color: arsipGuru.isEmpty
                                                 ? Colors.grey
                                                 : Colors.red,
                                           ),
-                                          label: Text(
-                                            'Hapus PDF (${arsipGuru.length})',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: arsipGuru.isEmpty
-                                                  ? Colors.grey
-                                                  : Colors.red,
-                                            ),
+                                        ),
+                                        style: OutlinedButton.styleFrom(
+                                          side: BorderSide(
+                                            color: arsipGuru.isEmpty
+                                                ? Colors.grey.shade300
+                                                : Colors.red,
                                           ),
-                                          style: OutlinedButton.styleFrom(
-                                            side: BorderSide(
-                                              color: arsipGuru.isEmpty
-                                                  ? Colors.grey.shade300
-                                                  : Colors.red,
-                                            ),
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                            ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
                                           ),
                                         ),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ],
-                          );
-                        }).toList(),
-                      ),
+                            ),
+                          ],
+                        );
+                      }).toList(),
                     ),
                   ),
                 );
