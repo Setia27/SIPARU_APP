@@ -1,5 +1,6 @@
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+
 import '../../models/guru_model.dart';
 import '../../models/riwayat_kinerja_model.dart';
 import 'pdf_assets_helper.dart';
@@ -30,11 +31,17 @@ class PdfPage2Akumulasi {
               children: [
                 pw.Text(
                   'AKUMULASI ANGKA KREDIT',
-                  style: pw.TextStyle(fontSize: 10.5, fontWeight: pw.FontWeight.bold),
+                  style: pw.TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
                 ),
                 pw.Text(
                   'NOMOR: $nomorSurat2',
-                  style: pw.TextStyle(fontSize: 9.5, fontWeight: pw.FontWeight.bold),
+                  style: pw.TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -43,12 +50,22 @@ class PdfPage2Akumulasi {
           pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
-              pw.Text('Instansi : Pemerintah Provinsi Jawa Barat', style: const pw.TextStyle(fontSize: 8.3)),
-              pw.Text('Periode: $masaPenilaian', style: const pw.TextStyle(fontSize: 8.3)),
+              pw.Text(
+                'Instansi : Pemerintah Provinsi Jawa Barat',
+                style: const pw.TextStyle(fontSize: 8.3),
+              ),
+              pw.Text(
+                'Periode: $masaPenilaian',
+                style: const pw.TextStyle(fontSize: 8.3),
+              ),
             ],
           ),
           pw.SizedBox(height: 4),
-          PdfAssetsHelper.buildBiodataTable(guru, unitKerja: unitKerja, isPage1: false),
+          PdfAssetsHelper.buildBiodataTable(
+            guru,
+            unitKerja: unitKerja,
+            isPage1: false,
+          ),
           pw.SizedBox(height: 8),
 
           // Baris Judul Blok: HASIL PENILAIAN ANGKA KREDIT
@@ -58,7 +75,10 @@ class PdfPage2Akumulasi {
             children: [
               pw.TableRow(
                 children: [
-                  PdfAssetsHelper.cellLeft('HASIL PENILAIAN ANGKA KREDIT', bold: true),
+                  PdfAssetsHelper.cellLeft(
+                    'HASIL PENILAIAN ANGKA KREDIT',
+                    bold: true,
+                  ),
                 ],
               ),
             ],
@@ -90,11 +110,16 @@ class PdfPage2Akumulasi {
                         child: pw.Text(
                           'HASIL PENILAIAN KINERJA',
                           textAlign: pw.TextAlign.center,
-                          style: pw.TextStyle(fontSize: 8.3, fontWeight: pw.FontWeight.bold),
+                          style: pw.TextStyle(
+                            fontSize: 8.3,
+                            fontWeight: pw.FontWeight.bold,
+                          ),
                         ),
                       ),
                       pw.Table(
-                        border: const pw.TableBorder(verticalInside: pw.BorderSide(width: 0.7)),
+                        border: const pw.TableBorder(
+                          verticalInside: pw.BorderSide(width: 0.7),
+                        ),
                         columnWidths: {
                           0: const pw.FlexColumnWidth(1.1),
                           1: const pw.FlexColumnWidth(2.1),
@@ -105,9 +130,18 @@ class PdfPage2Akumulasi {
                           pw.TableRow(
                             children: [
                               PdfAssetsHelper.cellCenter('TAHUN', bold: true),
-                              PdfAssetsHelper.cellCenter('PERIODIK (BULAN)', bold: true),
-                              PdfAssetsHelper.cellCenter('PREDIKAT', bold: true),
-                              PdfAssetsHelper.cellCenter('PROSENTASE', bold: true),
+                              PdfAssetsHelper.cellCenter(
+                                'PERIODIK (BULAN)',
+                                bold: true,
+                              ),
+                              PdfAssetsHelper.cellCenter(
+                                'PREDIKAT',
+                                bold: true,
+                              ),
+                              PdfAssetsHelper.cellCenter(
+                                'PROSENTASE',
+                                bold: true,
+                              ),
                             ],
                           ),
                         ],
@@ -116,20 +150,32 @@ class PdfPage2Akumulasi {
                   ),
                   pw.Container(
                     alignment: pw.Alignment.center,
-                    padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                    padding: const pw.EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 12,
+                    ),
                     child: pw.Text(
                       'KOEFISIEN PER TAHUN',
                       textAlign: pw.TextAlign.center,
-                      style: pw.TextStyle(fontSize: 8.3, fontWeight: pw.FontWeight.bold),
+                      style: pw.TextStyle(
+                        fontSize: 8.3,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
                     ),
                   ),
                   pw.Container(
                     alignment: pw.Alignment.center,
-                    padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                    padding: const pw.EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 12,
+                    ),
                     child: pw.Text(
                       'ANGKA KREDIT YANG DIDAPAT',
                       textAlign: pw.TextAlign.center,
-                      style: pw.TextStyle(fontSize: 8.3, fontWeight: pw.FontWeight.bold),
+                      style: pw.TextStyle(
+                        fontSize: 8.3,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -169,22 +215,28 @@ class PdfPage2Akumulasi {
                   children: [
                     PdfAssetsHelper.cellCenter('2022'),
                     PdfAssetsHelper.cellCenter('s.d Desember'),
-                    PdfAssetsHelper.cellCenter('INTEGRASI'),
+                    PdfAssetsHelper.cellCenter('-'),
                     PdfAssetsHelper.cellCenter('-'),
                     PdfAssetsHelper.cellCenter('-'),
                     PdfAssetsHelper.cellCenter(akIntegrasi.toStringAsFixed(3)),
                   ],
                 ),
-              ...barisRiwayat.map((r) => pw.TableRow(
-                    children: [
-                      PdfAssetsHelper.cellCenter('${r.tahun}'),
-                      PdfAssetsHelper.cellCenter(r.periodik),
-                      PdfAssetsHelper.cellCenter(r.predikat),
-                      PdfAssetsHelper.cellCenter(r.persentase),
-                      PdfAssetsHelper.cellCenter(r.koefisien.toStringAsFixed(3)),
-                      PdfAssetsHelper.cellCenter(r.akDidapat.toStringAsFixed(3)),
-                    ],
-                  )),
+              ...barisRiwayat.map(
+                (r) => pw.TableRow(
+                  children: [
+                    PdfAssetsHelper.cellCenter('${r.tahun}'),
+                    PdfAssetsHelper.cellCenter(
+                      PdfAssetsHelper.formatPeriodikPdf(r.periodik),
+                    ),
+                    PdfAssetsHelper.cellCenter(
+                      PdfAssetsHelper.formatTitleCase(r.predikat),
+                    ),
+                    PdfAssetsHelper.cellCenter(r.persentase),
+                    PdfAssetsHelper.cellCenter(r.koefisien.toStringAsFixed(3)),
+                    PdfAssetsHelper.cellCenter(r.akDidapat.toStringAsFixed(3)),
+                  ],
+                ),
+              ),
             ],
           ),
           pw.Table(
@@ -201,8 +253,14 @@ class PdfPage2Akumulasi {
             children: [
               pw.TableRow(
                 children: [
-                  PdfAssetsHelper.cellLeft('JUMLAH ANGKA KREDIT YANG DIPEROLEH', bold: true),
-                  PdfAssetsHelper.cellCenter((akIntegrasi + totalKonversi).toStringAsFixed(3), bold: true),
+                  PdfAssetsHelper.cellLeft(
+                    'JUMLAH ANGKA KREDIT YANG DIPEROLEH',
+                    bold: true,
+                  ),
+                  PdfAssetsHelper.cellCenter(
+                    (akIntegrasi + totalKonversi).toStringAsFixed(3),
+                    bold: true,
+                  ),
                 ],
               ),
             ],

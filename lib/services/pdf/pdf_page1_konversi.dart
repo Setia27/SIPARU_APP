@@ -1,5 +1,6 @@
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+
 import '../../models/guru_model.dart';
 import '../../models/riwayat_kinerja_model.dart';
 import 'pdf_assets_helper.dart';
@@ -33,11 +34,17 @@ class PdfPage1Konversi {
               children: [
                 pw.Text(
                   'KONVERSI PREDIKAT KINERJA KE ANGKA KREDIT',
-                  style: pw.TextStyle(fontSize: 10.5, fontWeight: pw.FontWeight.bold),
+                  style: pw.TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
                 ),
                 pw.Text(
                   'NOMOR: $nomorSurat1',
-                  style: pw.TextStyle(fontSize: 9.5, fontWeight: pw.FontWeight.bold),
+                  style: pw.TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -46,12 +53,22 @@ class PdfPage1Konversi {
           pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
-              pw.Text('Instansi: Pemerintah Provinsi Jawa Barat', style: const pw.TextStyle(fontSize: 8.3)),
-              pw.Text('Periode: $masaPenilaian', style: const pw.TextStyle(fontSize: 8.3)),
+              pw.Text(
+                'Instansi: Pemerintah Provinsi Jawa Barat',
+                style: const pw.TextStyle(fontSize: 8.3),
+              ),
+              pw.Text(
+                'Periode: $masaPenilaian',
+                style: const pw.TextStyle(fontSize: 8.3),
+              ),
             ],
           ),
           pw.SizedBox(height: 4),
-          PdfAssetsHelper.buildBiodataTable(guru, unitKerja: unitKerja, isPage1: true),
+          PdfAssetsHelper.buildBiodataTable(
+            guru,
+            unitKerja: unitKerja,
+            isPage1: true,
+          ),
           pw.SizedBox(height: 8),
 
           // Header Tabel Konversi (Ter-merge persis seperti template)
@@ -61,7 +78,10 @@ class PdfPage1Konversi {
             children: [
               pw.TableRow(
                 children: [
-                  PdfAssetsHelper.cellLeft('KONVERSI PREDIKAT KINERJA KE ANGKA KREDIT', bold: true),
+                  PdfAssetsHelper.cellLeft(
+                    'KONVERSI PREDIKAT KINERJA KE ANGKA KREDIT',
+                    bold: true,
+                  ),
                 ],
               ),
             ],
@@ -92,11 +112,16 @@ class PdfPage1Konversi {
                         child: pw.Text(
                           'Hasil Penilaian Kinerja',
                           textAlign: pw.TextAlign.center,
-                          style: pw.TextStyle(fontSize: 8.3, fontWeight: pw.FontWeight.bold),
+                          style: pw.TextStyle(
+                            fontSize: 8.3,
+                            fontWeight: pw.FontWeight.bold,
+                          ),
                         ),
                       ),
                       pw.Table(
-                        border: const pw.TableBorder(verticalInside: pw.BorderSide(width: 0.7)),
+                        border: const pw.TableBorder(
+                          verticalInside: pw.BorderSide(width: 0.7),
+                        ),
                         columnWidths: {
                           0: const pw.FlexColumnWidth(2.6),
                           1: const pw.FlexColumnWidth(1.8),
@@ -104,8 +129,14 @@ class PdfPage1Konversi {
                         children: [
                           pw.TableRow(
                             children: [
-                              PdfAssetsHelper.cellCenter('PREDIKAT', bold: true),
-                              PdfAssetsHelper.cellCenter('PROSENTASE', bold: true),
+                              PdfAssetsHelper.cellCenter(
+                                'PREDIKAT',
+                                bold: true,
+                              ),
+                              PdfAssetsHelper.cellCenter(
+                                'PROSENTASE',
+                                bold: true,
+                              ),
                             ],
                           ),
                         ],
@@ -114,20 +145,32 @@ class PdfPage1Konversi {
                   ),
                   pw.Container(
                     alignment: pw.Alignment.center,
-                    padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                    padding: const pw.EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 12,
+                    ),
                     child: pw.Text(
                       'Koefisien per tahun',
                       textAlign: pw.TextAlign.center,
-                      style: pw.TextStyle(fontSize: 8.3, fontWeight: pw.FontWeight.bold),
+                      style: pw.TextStyle(
+                        fontSize: 8.3,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
                     ),
                   ),
                   pw.Container(
                     alignment: pw.Alignment.center,
-                    padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                    padding: const pw.EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 10,
+                    ),
                     child: pw.Text(
                       'Angka Kredit yang didapat\n(Kolom 2 x kolom 3)',
                       textAlign: pw.TextAlign.center,
-                      style: pw.TextStyle(fontSize: 8.3, fontWeight: pw.FontWeight.bold),
+                      style: pw.TextStyle(
+                        fontSize: 8.3,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -160,10 +203,15 @@ class PdfPage1Konversi {
               ),
               pw.TableRow(
                 children: [
-                  PdfAssetsHelper.cellCenter(predikat),
+                  PdfAssetsHelper.cellCenter(
+                    PdfAssetsHelper.formatTitleCase(predikat),
+                  ),
                   PdfAssetsHelper.cellCenter(persentase),
                   PdfAssetsHelper.cellCenter(koefisien.toStringAsFixed(3)),
-                  PdfAssetsHelper.cellCenter(akDidapat.toStringAsFixed(3), bold: true),
+                  PdfAssetsHelper.cellCenter(
+                    akDidapat.toStringAsFixed(3),
+                    bold: true,
+                  ),
                 ],
               ),
             ],

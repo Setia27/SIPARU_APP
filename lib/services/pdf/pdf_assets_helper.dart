@@ -111,6 +111,77 @@ class PdfAssetsHelper {
     return mapPangkat[gol] ?? '';
   }
 
+  static String formatTitleCase(String text) {
+    if (text.trim().isEmpty) return text;
+    return text
+        .trim()
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .map(
+          (word) => word.isNotEmpty
+              ? '${word[0].toUpperCase()}${word.substring(1)}'
+              : '',
+        )
+        .join(' ');
+  }
+
+  static String formatPeriodikPdf(String periodik) {
+    final bersih = periodik.split('(').first.trim();
+    if (bersih == 'Januari-Desember') {
+      return 'Januari s.d Desember';
+    }
+    if (bersih.contains('-')) {
+      return bersih.replaceAll('-', ' - ');
+    }
+    return bersih;
+  }
+
+  static String formatPeriodeTanggalPdf(String periodik, int tahun) {
+    const namaBulan = [
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
+    ];
+
+    final bersih = periodik.split('(').first.trim();
+    int bulanAwal = 1;
+    int bulanAkhir = 12;
+
+    if (bersih.contains('-')) {
+      final parts = bersih.split('-');
+      if (parts.length == 2) {
+        final idx1 = namaBulan.indexOf(parts[0].trim());
+        final idx2 = namaBulan.indexOf(parts[1].trim());
+        if (idx1 != -1) bulanAwal = idx1 + 1;
+        if (idx2 != -1) bulanAkhir = idx2 + 1;
+      }
+    } else {
+      final idx = namaBulan.indexOf(bersih);
+      if (idx != -1) {
+        bulanAwal = idx + 1;
+        bulanAkhir = idx + 1;
+      }
+    }
+
+    // Hitung tanggal terakhir pada bulanAkhir (otomatis cek tahun kabisat)
+    final int hariTerakhir = DateTime(tahun, bulanAkhir + 1, 0).day;
+
+    final String blnAwalStr = bulanAwal.toString().padLeft(2, '0');
+    final String blnAkhirStr = bulanAkhir.toString().padLeft(2, '0');
+    final String tglAkhirStr = hariTerakhir.toString().padLeft(2, '0');
+
+    return '01-$blnAwalStr-$tahun s.d $tglAkhirStr-$blnAkhirStr-$tahun';
+  }
+
   // KOP SURAT (Font Arial)
   static pw.Widget buildKopSurat(PdfAssetsBundle assets) {
     final fontReg = assets.arialRegular ?? pw.Font.helvetica();
@@ -407,10 +478,16 @@ class PdfAssetsHelper {
               pw.SizedBox(height: 6),
               if (isTte)
                 pw.Container(
-                  padding: const pw.EdgeInsets.all(6),
+                  width: compact ? 185 : 205, // Sesuaikan lebar agar proporsional seperti gambar 2
+                  padding: const pw.EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: pw.BoxDecoration(
-                    border: pw.Border.all(width: 0.9, color: PdfColors.black),
-                    borderRadius: pw.BorderRadius.circular(3),
+                    border: pw.Border.all(color: PdfColors.black, width: 0.8),
+                    borderRadius: pw.BorderRadius.circular(
+                      10,
+                    ), // Sudut melengkung seperti gambar 2
                   ),
                   child: pw.Row(
                     crossAxisAlignment: pw.CrossAxisAlignment.center,
@@ -440,13 +517,12 @@ class PdfAssetsHelper {
                                 fontWeight: pw.FontWeight.bold,
                               ),
                             ),
-                            pw.SizedBox(height: compact ? 14 : 18),
+                            pw.SizedBox(height: compact ? 10 : 12),
                             pw.Text(
                               'ANI KAROLINA, S.Pd., M.Pd.',
                               style: pw.TextStyle(
-                                font: arialBold,
+                                font: arialReg,
                                 fontSize: compact ? 6.5 : 7.0,
-                                fontWeight: pw.FontWeight.bold,
                               ),
                             ),
                             pw.Text(
@@ -469,13 +545,6 @@ class PdfAssetsHelper {
                     pw.SizedBox(height: compact ? 28 : 36),
                     pw.Text(
                       'ANI KAROLINA, S.Pd., M.Pd.',
-                      style: pw.TextStyle(
-                        fontSize: fontSize,
-                        fontWeight: pw.FontWeight.bold,
-                      ),
-                    ),
-                    pw.Text(
-                      'Penata Tk.I, III/d',
                       style: pw.TextStyle(fontSize: fontSize),
                     ),
                     pw.Text(
