@@ -25,6 +25,7 @@ class _TambahGuruViewState extends State<TambahGuruView> {
   final _akIntegrasiCtrl = TextEditingController(text: '0');
   final _akAwalCtrl = TextEditingController(text: '0');
   final _akPendidikanCtrl = TextEditingController(text: '0');
+  final _tahunPendidikanCtrl = TextEditingController();
   final _targetAkCtrl = TextEditingController(text: '50');
   bool _isSaving = false;
 
@@ -65,6 +66,7 @@ class _TambahGuruViewState extends State<TambahGuruView> {
       akIntegrasi: _parseAngka(_akIntegrasiCtrl.text),
       totalAk: _parseAngka(_akAwalCtrl.text),
       akPendidikan: _parseAngka(_akPendidikanCtrl.text),
+      tahunAkPendidikan: _tahunPendidikanCtrl.text.trim(),
       targetAk: _parseAngka(_targetAkCtrl.text) == 0
           ? 50.0
           : _parseAngka(_targetAkCtrl.text),
@@ -90,6 +92,7 @@ class _TambahGuruViewState extends State<TambahGuruView> {
       _akIntegrasiCtrl.text = '0';
       _akAwalCtrl.text = '0';
       _akPendidikanCtrl.text = '0';
+      _tahunPendidikanCtrl.clear();
     }
   }
 
@@ -205,7 +208,7 @@ class _TambahGuruViewState extends State<TambahGuruView> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    initialValue : _jenjang,
+                    initialValue: _jenjang,
                     decoration: const InputDecoration(
                       labelText: 'Jenjang Jabatan',
                       border: OutlineInputBorder(),
@@ -273,7 +276,7 @@ class _TambahGuruViewState extends State<TambahGuruView> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: TextFormField(
                     controller: _akAwalCtrl,
@@ -285,7 +288,7 @@ class _TambahGuruViewState extends State<TambahGuruView> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: TextFormField(
                     controller: _akPendidikanCtrl,
@@ -297,7 +300,19 @@ class _TambahGuruViewState extends State<TambahGuruView> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextFormField(
+                    controller: _tahunPendidikanCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Tahun AK Pendidikan',
+                      helperText: 'Kosongkan jika AK Pendidikan 0',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: TextFormField(
                     controller: _targetAkCtrl,

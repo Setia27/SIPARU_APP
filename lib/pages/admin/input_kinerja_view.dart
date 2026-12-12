@@ -26,6 +26,7 @@ class _InputKinerjaViewState extends State<InputKinerjaView> {
 
   // State Mode 1: Peningkatan Pendidikan
   String _jenjangPendidikan = 'Magister (S2)';
+  int _tahunPendidikan = DateTime.now().year;
   final _akPendidikanCtrl = TextEditingController(text: '37.500');
 
   bool _isSaving = false;
@@ -36,7 +37,7 @@ class _InputKinerjaViewState extends State<InputKinerjaView> {
     (i) => 2023 + i,
   ); // 2023 s.d. 2032
 
-    final Map<String, int> _opsiPeriodik = {
+  final Map<String, int> _opsiPeriodik = {
     'Januari-Desember': 12,
     'Januari-Maret (TW 1)': 3,
     'April-Juni (TW 2)': 3,
@@ -197,6 +198,7 @@ class _InputKinerjaViewState extends State<InputKinerjaView> {
     final res = await DatabaseService.updateAkPendidikan(
       nip: _selectedGuru!.nip,
       akPendidikan: nilaiAk,
+      tahunAkPendidikan: _tahunPendidikan.toString(),
     );
 
     if (!mounted) return;
@@ -367,7 +369,8 @@ class _InputKinerjaViewState extends State<InputKinerjaView> {
                           ),
                         )
                         .toList(),
-                    onChanged: (val) => setState(() => _periodikTerpilih = val!),
+                    onChanged: (val) =>
+                        setState(() => _periodikTerpilih = val!),
                   ),
                 ),
               ],
@@ -468,6 +471,27 @@ class _InputKinerjaViewState extends State<InputKinerjaView> {
                           'Otomatis 25% dari Target Pangkat guru terpilih',
                       border: OutlineInputBorder(),
                     ),
+                  ),
+                ),
+                // Contoh meletakkan Dropdown Tahun di dalam Row bersama Jenjang & Besaran AK
+                Expanded(
+                  child: DropdownButtonFormField<int>(
+                    initialValue: _tahunPendidikan,
+                    decoration: const InputDecoration(
+                      labelText: 'Tahun Perolehan Ijazah',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: _daftarTahun.map((tahun) {
+                      return DropdownMenuItem<int>(
+                        value: tahun,
+                        child: Text(tahun.toString()),
+                      );
+                    }).toList(),
+                    onChanged: (val) {
+                      if (val != null) {
+                        setState(() => _tahunPendidikan = val);
+                      }
+                    },
                   ),
                 ),
               ],

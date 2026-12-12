@@ -107,11 +107,13 @@ class DatabaseService {
   static Future<Map<String, dynamic>> updateAkPendidikan({
     required String nip,
     required double akPendidikan,
+    required String tahunAkPendidikan,
   }) {
     return postAction({
       'action': 'update_pendidikan',
       'nip': nip,
       'akPendidikan': akPendidikan,
+      'tahun_ak_pendidikan': tahunAkPendidikan,
     });
   }
 

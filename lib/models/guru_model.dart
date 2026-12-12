@@ -10,7 +10,8 @@ class GuruModel {
   final String jabatanTmt;
   final double akIntegrasi;  // Kolom N: Baris 3 PDF (AK Penyesuaian / Integrasi)
   final double totalAk;      // Kolom J: Baris 4 PDF (AK Konversi Tahunan)
-  final double akPendidikan; // Kolom O: Baris 5 PDF (AK Peningkatan Pendidikan)
+  final double akPendidikan;
+  final String tahunAkPendidikan; // Kolom O: Baris 5 PDF (AK Peningkatan Pendidikan)
   final double targetAk;     // Kolom K: Target kenaikan pangkat murni (50 / 100 / 150)
   final String password;
   final String linkPdfTerakhir;
@@ -28,6 +29,7 @@ class GuruModel {
     this.akIntegrasi = 0.0,
     required this.totalAk,
     this.akPendidikan = 0.0,
+    this.tahunAkPendidikan = '',
     required this.targetAk,
     this.password = '',
     this.linkPdfTerakhir = '',
@@ -81,6 +83,7 @@ class GuruModel {
       akIntegrasi: double.tryParse(json['akIntegrasi']?.toString() ?? '0') ?? 0.0,
       totalAk: double.tryParse(json['totalAk']?.toString() ?? '0') ?? 0.0,
       akPendidikan: double.tryParse(json['akPendidikan']?.toString() ?? '0') ?? 0.0,
+      tahunAkPendidikan: json['tahun_ak_pendidikan']?.toString() ?? '',
       targetAk: double.tryParse(json['targetAk']?.toString() ?? '150') ?? 150.0,
       password: json['password']?.toString() ?? '',
       linkPdfTerakhir: json['linkPdfTerakhir']?.toString() ?? '',
@@ -100,6 +103,7 @@ class GuruModel {
         'akIntegrasi': akIntegrasi,
         'totalAk': totalAk,
         'akPendidikan': akPendidikan,
+        'tahun_ak_pendidikan': tahunAkPendidikan,
         'targetAk': targetAk,
         'password': password,
       };
