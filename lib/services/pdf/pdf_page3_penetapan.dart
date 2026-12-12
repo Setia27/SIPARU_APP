@@ -139,14 +139,15 @@ class PdfPage3Penetapan {
               verticalInside: pw.BorderSide(width: 0.7),
               horizontalInside: pw.BorderSide(width: 0.7),
             ),
-            columnWidths: {
+                        columnWidths: {
               0: const pw.FixedColumnWidth(22),
-              1: const pw.FlexColumnWidth(4.5),
-              2: const pw.FlexColumnWidth(1.3),
-              3: const pw.FlexColumnWidth(1.3),
-              4: const pw.FlexColumnWidth(1.3),
-              5: const pw.FlexColumnWidth(1.5),
+              1: const pw.FlexColumnWidth(1),
+              2: const pw.FixedColumnWidth(68),
+              3: const pw.FixedColumnWidth(68),
+              4: const pw.FixedColumnWidth(68),
+              5: const pw.FixedColumnWidth(78),
             },
+
             children: [
               pw.TableRow(
                 children: [
@@ -234,13 +235,14 @@ class PdfPage3Penetapan {
               bottom: pw.BorderSide(width: 0.7),
               verticalInside: pw.BorderSide(width: 0.7),
             ),
-            columnWidths: {
-              0: const pw.FlexColumnWidth(4.5),
-              1: const pw.FlexColumnWidth(1.3),
-              2: const pw.FlexColumnWidth(1.3),
-              3: const pw.FlexColumnWidth(1.3),
-              4: const pw.FlexColumnWidth(1.5),
+                        columnWidths: {
+              0: const pw.FlexColumnWidth(1),
+              1: const pw.FixedColumnWidth(68),
+              2: const pw.FixedColumnWidth(68),
+              3: const pw.FixedColumnWidth(68),
+              4: const pw.FixedColumnWidth(78),
             },
+ 
             children: [
               pw.TableRow(
                 children: [
