@@ -195,9 +195,9 @@ class PdfAssetsHelper {
       child: pw.Row(
         children: [
           if (assets.logoJabar != null)
-            pw.Image(assets.logoJabar!, width: 52, height: 60)
+            pw.Image(assets.logoJabar!, width: 60, height: 68)
           else
-            pw.Container(width: 52, height: 60),
+            pw.Container(width: 60, height: 68),
           pw.SizedBox(width: 8),
           pw.Expanded(
             child: pw.Column(
@@ -206,7 +206,7 @@ class PdfAssetsHelper {
                   'PEMERINTAH DAERAH PROVINSI JAWA BARAT',
                   style: pw.TextStyle(
                     font: fontBold,
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: pw.FontWeight.bold,
                   ),
                 ),
@@ -214,25 +214,25 @@ class PdfAssetsHelper {
                   'DINAS PENDIDIKAN',
                   style: pw.TextStyle(
                     font: fontBold,
-                    fontSize: 15,
+                    fontSize: 18,
                     fontWeight: pw.FontWeight.bold,
                   ),
                 ),
                 pw.Text(
                   'Jalan. Dr. Radjiman No. 6 Telp. (022) 4264813 Fax. (022) 4264881',
-                  style: pw.TextStyle(font: fontReg, fontSize: 8.5),
+                  style: pw.TextStyle(font: fontReg, fontSize: 11),
                 ),
                 pw.Text(
                   'Website : disdik.jabarprov.go.id',
-                  style: pw.TextStyle(font: fontReg, fontSize: 8.5),
+                  style: pw.TextStyle(font: fontReg, fontSize: 11),
                 ),
                 pw.Text(
                   'e-mail: disdik@jabarprov.go.id/sekretariatdisdikjabar@gmail.com',
-                  style: pw.TextStyle(font: fontReg, fontSize: 8.5),
+                  style: pw.TextStyle(font: fontReg, fontSize: 11),
                 ),
                 pw.Text(
                   'BANDUNG - 40171',
-                  style: pw.TextStyle(font: fontReg, fontSize: 8.5),
+                  style: pw.TextStyle(font: fontReg, fontSize: 11),
                 ),
               ],
             ),

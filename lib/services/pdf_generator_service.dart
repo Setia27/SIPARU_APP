@@ -154,10 +154,12 @@ class PdfGeneratorService {
       PdfPage3Penetapan.build(
         assets: assets,
         guru: guru,
-        akIntegrasi: akIntegrasi,
-        akLama: akLama,
+        akIntegrasi: 0.0, // <-- Ubah dari akIntegrasi menjadi 0.0
+        akLama:
+            akLama +
+            akIntegrasi, // <-- Ubah dari akLama menjadi akLama + akIntegrasi
         akBaru: akBaru,
-        totalKonversi: totalKonversi,
+        totalKonversi: totalKonversi + akIntegrasi, // <-- Ubah dari totalKonversi menjadi totalKonversi + akIntegrasi
         akPendidikan: akPendidikanBaru,
         nomorSurat3: nomorSurat3,
         masaPenilaian: masaPenilaian,

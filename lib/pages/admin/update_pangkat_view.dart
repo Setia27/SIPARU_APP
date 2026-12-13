@@ -12,12 +12,26 @@ class UpdatePangkatView extends StatefulWidget {
 class _UpdatePangkatViewState extends State<UpdatePangkatView> {
   List<GuruModel> _daftarGuru = [];
   GuruModel? _selectedGuru;
-  final _golonganBaruController = TextEditingController();
+
+  String _golonganBaru = 'III/b';
   final _jenjangBaruController = TextEditingController();
   final _tmtBaruController = TextEditingController();
-  final _targetAkBaruController = TextEditingController(text: '100');
+  final _targetAkBaruController = TextEditingController(text: '50');
   bool _resetAk = false;
   bool _isSaving = false;
+  bool _isLoading = true;
+
+  static const List<String> _urutanGolongan = [
+    'III/a',
+    'III/b',
+    'III/c',
+    'III/d',
+    'IV/a',
+    'IV/b',
+    'IV/c',
+    'IV/d',
+    'IV/e',
+  ];
 
   @override
   void initState() {
@@ -25,30 +39,91 @@ class _UpdatePangkatViewState extends State<UpdatePangkatView> {
     _fetchGuru();
   }
 
+  @override
+  void dispose() {
+    _jenjangBaruController.dispose();
+    _tmtBaruController.dispose();
+    _targetAkBaruController.dispose();
+    super.dispose();
+  }
+
   Future<void> _fetchGuru() async {
-    final data = await DatabaseService.getAllGuru();
-    setState(() => _daftarGuru = data);
+    setState(() => _isLoading = true);
+    try {
+      final data = await DatabaseService.getAllGuru();
+      if (mounted) {
+        setState(() {
+          _daftarGuru = data;
+          _isLoading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  String _getNextGolongan(String currentGol) {
+    final idx = _urutanGolongan.indexOf(currentGol.trim());
+    if (idx != -1 && idx < _urutanGolongan.length - 1) {
+      return _urutanGolongan[idx + 1];
+    }
+    return currentGol;
+  }
+
+  String _getJenjangByGolongan(String gol) {
+    if (gol == 'III/a' || gol == 'III/b') return 'Guru Ahli Pertama';
+    if (gol == 'III/c' || gol == 'III/d') return 'Guru Ahli Muda';
+    if (gol == 'IV/a' || gol == 'IV/b' || gol == 'IV/c') return 'Guru Ahli Madya';
+    return 'Guru Ahli Utama';
+  }
+
+  double _getTargetAkByGolongan(String gol) {
+    if (gol == 'III/a' || gol == 'III/b') return 50.0;
+    if (gol == 'III/c' || gol == 'III/d') return 100.0;
+    if (gol == 'IV/a' || gol == 'IV/b' || gol == 'IV/c') return 150.0;
+    return 200.0;
+  }
+
+  void _terapkanOtomatisasiPangkat(GuruModel guru, String golBaru) {
+    final jenjangLama = guru.jenjang.trim();
+    final jenjangBaru = _getJenjangByGolongan(golBaru);
+    final targetAk = _getTargetAkByGolongan(golBaru);
+
+    _golonganBaru = golBaru;
+    _jenjangBaruController.text = jenjangBaru;
+    _targetAkBaruController.text = targetAk.toStringAsFixed(0);
+    // Otomatis centang reset jika terjadi kenaikan jenjang jabatan
+    _resetAk = (jenjangLama != jenjangBaru);
   }
 
   Future<void> _simpanPangkat() async {
     if (_selectedGuru == null) return;
     setState(() => _isSaving = true);
 
-    final res = await DatabaseService.postAction({
-      'action': 'update_pangkat',
-      'nip': _selectedGuru!.nip,
-      'golonganBaru': _golonganBaruController.text.trim(),
-      'jenjangBaru': _jenjangBaruController.text.trim(),
-      'tmtBaru': _tmtBaruController.text.trim(),
-      'targetAkBaru': double.tryParse(_targetAkBaruController.text) ?? 100,
-      'resetAk': _resetAk,
-    });
-
-    setState(() => _isSaving = false);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(res['message'] ?? 'Pangkat diperbarui')),
+    final res = await DatabaseService.updateKenaikanPangkat(
+      nip: _selectedGuru!.nip,
+      golonganBaru: _golonganBaru,
+      jenjangBaru: _jenjangBaruController.text.trim(),
+      tmtBaru: _tmtBaruController.text.trim(),
+      targetAkBaru: double.tryParse(_targetAkBaruController.text) ?? 100.0,
+      resetAk: _resetAk,
     );
+
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(res['message'] ?? 'Pangkat diperbarui'),
+        backgroundColor: res['status'] == 'success' ? Colors.green : Colors.red,
+      ),
+    );
+
+    if (res['status'] == 'success') {
+      _tmtBaruController.clear();
+      _selectedGuru = null;
+      _fetchGuru();
+    }
   }
 
   @override
@@ -59,39 +134,87 @@ class _UpdatePangkatViewState extends State<UpdatePangkatView> {
         children: [
           const Text(
             'Update Kenaikan Pangkat / Jenjang Jabatan',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1E3A8A)),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1E3A8A),
+            ),
           ),
           const Divider(height: 24),
           DropdownButtonFormField<GuruModel>(
             initialValue: _selectedGuru,
-            decoration: const InputDecoration(labelText: 'Pilih Guru', border: OutlineInputBorder()),
+            hint: Text(_isLoading ? 'Memuat daftar guru...' : 'Pilih Guru'),
+            decoration: const InputDecoration(
+              labelText: 'Pilih Guru',
+              border: OutlineInputBorder(),
+            ),
             items: _daftarGuru.map((g) {
-              return DropdownMenuItem(value: g, child: Text('${g.namaLengkap} (${g.golongan} - ${g.jenjang})'));
+              return DropdownMenuItem(
+                value: g,
+                child: Text('${g.namaLengkap} (${g.golongan} - ${g.jenjang})'),
+              );
             }).toList(),
             onChanged: (val) {
               setState(() {
                 _selectedGuru = val;
                 if (val != null) {
-                  _golonganBaruController.text = val.golongan;
-                  _jenjangBaruController.text = val.jenjang;
+                  final nextGol = _getNextGolongan(val.golongan);
+                  _terapkanOtomatisasiPangkat(val, nextGol);
                 }
               });
             },
           ),
+          if (_selectedGuru != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFBFDBFE)),
+              ),
+              child: Text(
+                'Pangkat Saat Ini: ${_selectedGuru!.golongan} (${_selectedGuru!.jenjang})  →  '
+                'Otomatis Naik ke: $_golonganBaru (${_jenjangBaruController.text})',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF1E3A8A),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
-                child: TextField(
-                  controller: _golonganBaruController,
-                  decoration: const InputDecoration(labelText: 'Golongan Baru (misal: III/d)', border: OutlineInputBorder()),
+                child: DropdownButtonFormField<String>(
+                  initialValue: _golonganBaru,
+                  decoration: const InputDecoration(
+                    labelText: 'Golongan Baru (Otomatis)',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: _urutanGolongan.map((gol) {
+                    return DropdownMenuItem(value: gol, child: Text(gol));
+                  }).toList(),
+                  onChanged: (val) {
+                    if (val != null && _selectedGuru != null) {
+                      setState(() => _terapkanOtomatisasiPangkat(_selectedGuru!, val));
+                    }
+                  },
                 ),
               ),
               const SizedBox(width: 16),
               Expanded(
                 child: TextField(
                   controller: _jenjangBaruController,
-                  decoration: const InputDecoration(labelText: 'Jenjang Baru (misal: Guru Muda)', border: OutlineInputBorder()),
+                  readOnly: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Jenjang Baru (Otomatis)',
+                    filled: true,
+                    fillColor: Color(0xFFF8FAFC),
+                    border: OutlineInputBorder(),
+                  ),
                 ),
               ),
             ],
@@ -102,7 +225,10 @@ class _UpdatePangkatViewState extends State<UpdatePangkatView> {
               Expanded(
                 child: TextField(
                   controller: _tmtBaruController,
-                  decoration: const InputDecoration(labelText: 'TMT Golongan Baru (misal: 01-04-2026)', border: OutlineInputBorder()),
+                  decoration: const InputDecoration(
+                    labelText: 'TMT Golongan Baru (misal: 01-04-2026)',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
               ),
               const SizedBox(width: 16),
@@ -110,7 +236,10 @@ class _UpdatePangkatViewState extends State<UpdatePangkatView> {
                 child: TextField(
                   controller: _targetAkBaruController,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Target AK Berikutnya (100 / 200)', border: OutlineInputBorder()),
+                  decoration: const InputDecoration(
+                    labelText: 'Target AK Berikutnya (Otomatis: 50 / 100 / 150)',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
               ),
             ],
@@ -119,12 +248,14 @@ class _UpdatePangkatViewState extends State<UpdatePangkatView> {
           CheckboxListTile(
             value: _resetAk,
             onChanged: (val) => setState(() => _resetAk = val ?? false),
-            title: const Text('Reset Total Angka Kredit menjadi 0 (khusus kenaikan jenjang jabatan)'),
+            title: const Text(
+              'Reset Total Angka Kredit menjadi 0 (otomatis aktif saat naik jenjang jabatan)',
+            ),
             contentPadding: EdgeInsets.zero,
           ),
           const SizedBox(height: 16),
           ElevatedButton.icon(
-            onPressed: _isSaving ? null : _simpanPangkat,
+            onPressed: (_isSaving || _selectedGuru == null) ? null : _simpanPangkat,
             icon: const Icon(Icons.upgrade),
             label: Text(_isSaving ? 'Menyimpan...' : 'Simpan Perubahan Pangkat'),
             style: ElevatedButton.styleFrom(
