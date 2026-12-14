@@ -8793,7 +8793,7 @@ if(q)m.push(B.bF("Pejabat Penilai Kinerja.",B.c_(f,f,f,f,f,f,f,f,f,A.ae,f,f,r,f,
 m.push(B.bF("KEPALA SEKOLAH SMAN 1 LEMBANG",B.c_(f,f,f,f,f,f,f,f,f,A.ae,f,f,r,f,A.b5,f,!0,f,f,f,f),f))
 m.push(B.bF("KABUPATEN BANDUNG BARAT,",B.c_(f,f,f,f,f,f,f,f,f,A.ae,f,f,r,f,A.b5,f,!0,f,f,f,f),f))
 m.push(new B.dp(f,6,f))
-if(a4){q=a3?185:205
+if(a4){q=a3?175:185
 l=new B.oP(A.hr,0.8,A.k9)
 k=new B.Vn(10,10)
 k=B.b3i(new B.oO(l,l,l,l),new B.a9m(k,k,k,k),f)
@@ -8808,7 +8808,7 @@ h=a3?10:12
 g=B.bF(a0,B.c_(f,f,f,f,f,f,a1,f,f,A.ae,f,f,a3?6.5:7,f,f,f,!0,f,f,f,f),f)
 l.push(new B.n8(1,A.l_,B.ib(B.b([j,new B.dp(f,1,f),i,new B.dp(f,h,f),g,B.bF("Penata Tk.I, III/d",B.c_(f,f,f,f,f,f,a1,f,f,A.ae,f,f,a3?6:6.4,f,f,f,!0,f,f,f,f),f)],n),A.fO)))
 m.push(B.ic(f,B.Hz(l,A.cV,A.rs),k,f,A.Wx,q))}else{q=a3?28:36
-m.push(B.ib(B.b([new B.dp(f,q,f),B.bF(a0,B.c_(f,f,f,f,f,f,f,f,f,A.ae,f,f,r,f,f,f,!0,f,f,f,f),f),B.bF("NIP. 197906062008012016",B.c_(f,f,f,f,f,f,f,f,f,A.ae,f,f,r,f,f,f,!0,f,f,f,f),f)],n),A.fO))}return B.Hz(B.b([new B.n8(6,A.l_,o),new B.dp(24,f,f),new B.n8(4,A.l_,B.ib(m,A.fO))],n),A.fO,A.mU)},
+m.push(B.ib(B.b([new B.dp(f,q,f),B.bF(a0,B.c_(f,f,f,f,f,f,f,f,f,A.ae,f,f,r,f,f,f,!0,f,f,f,f),f),B.bF("NIP. 198806302011012001",B.c_(f,f,f,f,f,f,f,f,f,A.ae,f,f,r,f,f,f,!0,f,f,f,f),f)],n),A.fO))}return B.Hz(B.b([new B.n8(6,A.l_,o),new B.dp(24,f,f),new B.n8(4,A.l_,B.ib(m,A.fO))],n),A.fO,A.mU)},
 by(a,b,c){var s=null,r=c?2.2:3.2,q=c?7.6:8.3
 return new B.yN(new B.hL(4,r,4,r),B.bF(a,B.c_(s,s,s,s,s,s,s,s,s,A.ae,s,s,q,s,b?A.b5:A.qe,s,!0,s,s,s,s),A.ef))},
 l1(a,b,c){var s=null,r=c?2.2:3.2,q=c?7.6:8.3
@@ -51435,10 +51435,10 @@ if(!(s.y>0))return s.at
 switch(s.f){case"III/a":return 50
 case"III/b":return 100
 case"III/c":return 100
-case"III/d":return 200
-case"IV/a":return 300
-case"IV/b":return 300
-case"IV/c":return 450
+case"III/d":return 100
+case"IV/a":return 150
+case"IV/b":return 150
+case"IV/c":return 300
 default:return s.at}},
 kF(){var s=this
 return B.aa(["nip",s.a,"namaLengkap",s.b,"noKarpeg",s.c,"tempatTglLahir",s.d,"jenisKelamin",s.e,"golongan",s.f,"jenjang",s.r,"tmtGolongan",s.w,"jabatanTmt",s.x,"akIntegrasi",s.y,"totalAk",s.z,"akPendidikan",s.Q,"tahun_ak_pendidikan",s.as,"targetAk",s.at,"password",s.ax],t.N,t.z)}}
