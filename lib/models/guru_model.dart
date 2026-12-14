@@ -55,13 +55,13 @@ class GuruModel {
       case 'III/c':
         return 100.0;
       case 'III/d':
-        return 200.0; // Kumulatif Ahli Muda ke Madya (tertulis 100, pengurang 200)
+        return 100.0; // Kumulatif Ahli Muda ke Madya (tertulis 100, pengurang 200)
       case 'IV/a':
-        return 300.0; // Kumulatif Madya IV/a ke IV/b (tertulis 150, pengurang 300)
+        return 150.0; // Kumulatif Madya IV/a ke IV/b (tertulis 150, pengurang 300)
       case 'IV/b':
-        return 300.0; // Kumulatif Madya IV/b ke IV/c (tertulis 150, pengurang 300)
+        return 150.0; // Kumulatif Madya IV/b ke IV/c (tertulis 150, pengurang 300)
       case 'IV/c':
-        return 450.0; // Kumulatif Madya IV/c ke IV/d Utama (tertulis 150, pengurang 450)
+        return 300.0; // Kumulatif Madya IV/c ke IV/d Utama (tertulis 150, pengurang 300)
       default:
         return targetAk;
     }
