@@ -478,7 +478,7 @@ class PdfAssetsHelper {
               pw.SizedBox(height: 6),
               if (isTte)
                 pw.Container(
-                  width: compact ? 185 : 205, // Sesuaikan lebar agar proporsional seperti gambar 2
+                  width: compact ? 175 : 185, // Sesuaikan lebar agar proporsional seperti gambar 2
                   padding: const pw.EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 6,
